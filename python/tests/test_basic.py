@@ -9,3 +9,11 @@ def test_normalize():
 def test_topics():
     assert len(b.topics()) == 29
     assert "forgiveness" in b.topics_for("Eph 4:32")
+
+def test_verse_exists():
+    for s in ['John 3:16', 'John 3:36', 'Ps 119:176', 'Jude 25', 'Rom 8:38-9:1', '1 Cor 13:4-7', 'Ps 23', 'Gen 1-3', '3 John 14']:
+        assert b.verse_exists(s), s
+    for s in ['John 3:99', 'John 3:37', 'John 3:0', 'Jude 26', 'John 3:16-99', 'Rom 8:40-9:1', 'Rom 8:38-9:99', 'John 22:1', 'hello']:
+        assert not b.verse_exists(s), s
+    assert not b.verse_exists(None)
+    assert all(b.verse_exists(r) for t in b.topics() for r in t["references"])

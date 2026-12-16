@@ -1,6 +1,7 @@
 'use strict';
 
 const { BOOKS, findBook } = require('./books');
+const VERSE_COUNTS = require('./verse-counts');
 const TOPICS = require('../data/topics.json');
 const MEANINGS = require('../data/meanings.json');
 
@@ -72,6 +73,18 @@ function toOsis(input) {
   return `${start}-${end}`;
 }
 
+/**
+ * True if every chapter and verse a reference names exists, e.g. "John 3:16" but not "John 3:99".
+ * Takes a string or a parsed reference. Uses standard English (KJV) verse numbers.
+ */
+function verseExists(input) {
+  const r = typeof input === 'string' ? parseReference(input) : input;
+  if (!r) return false;
+  const chapters = VERSE_COUNTS[r.bookNumber - 1];
+  const ok = (chapter, verse) => verse === null || (verse >= 1 && verse <= chapters[chapter - 1]);
+  return ok(r.chapter, r.verse) && (r.endChapter === null || ok(r.endChapter, r.endVerse));
+}
+
 const keyOf = (ref) => normalizeReference(ref);
 const BY_SLUG = new Map(TOPICS.map((t) => [t.slug, t]));
 const BY_REF = new Map();
@@ -117,6 +130,7 @@ module.exports = {
   formatReference,
   normalizeReference,
   toOsis,
+  verseExists,
   topics,
   topic,
   versesFor,

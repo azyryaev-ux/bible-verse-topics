@@ -33,3 +33,14 @@ test('topics', () => {
   for (const t of b.topics()) for (const r of t.references) assert.ok(b.parseReference(r), r);
   assert.equal(b.books().length, 66);
 });
+test('verseExists', () => {
+  for (const s of ['John 3:16', 'John 3:36', 'Ps 119:176', 'Jude 25', 'Rom 8:38-9:1', '1 Cor 13:4-7', 'Ps 23', 'Gen 1-3', '3 John 14']) assert.equal(b.verseExists(s), true, s);
+  for (const s of ['John 3:99', 'John 3:37', 'John 3:0', 'Jude 26', 'John 3:16-99', 'Rom 8:40-9:1', 'Rom 8:38-9:99', 'John 22:1', 'hello']) assert.equal(b.verseExists(s), false, s);
+  assert.equal(b.verseExists(null), false);
+  assert.equal(b.verseExists(b.parseReference('John 3:16')), true);
+  for (const t of b.topics()) for (const r of t.references) assert.ok(b.verseExists(r), r);
+});
+test('verse counts match the KJV and BSB text', () => {
+  const counts = require('../src/verse-counts');
+  for (const f of ['kjv', 'bsb']) assert.deepEqual(require(`../app/${f}.json`).map((bk) => bk.map((ch) => ch.length)), counts, f);
+});
