@@ -73,8 +73,14 @@ async function passage(refStr, tr) {
   const bible = await load(tr === 'KJV' ? 'KJV' : 'BSB');
   const book = bible[r.book.order - 1];
   if (!book) return null;
+  // The output limit can stop the loop before it reaches an invalid endpoint.
+  const lastCh = r.endCh ?? r.ch;
+  const first = book[r.ch - 1];
+  const last = book[lastCh - 1];
+  if (!first || !last || lastCh < r.ch) return null;
+  if (r.v !== null && (r.v < 1 || r.v > first.length)) return null;
+  if (r.endV !== null && (r.endV < 1 || r.endV > last.length)) return null;
   const out = [];
-  const lastCh = r.endCh || r.ch;
   for (let c = r.ch; c <= lastCh && out.length < MAX_VERSES; c++) {
     const verses = book[c - 1];
     if (!verses) return null;
