@@ -495,4 +495,14 @@ let lf = fs.readFileSync(fullF, 'utf8');
 const blocks = lf.split('\n---\n');
 const kept = blocks.filter((b) => !NEW.some((s) => b.trimStart().startsWith(`URL: ${SITE}/${s}\n`)));
 fs.writeFileSync(fullF, kept.join('\n---\n').replace(/\s*$/, '\n') + full.map(([, t]) => `\n---\n\n${t}\n`).join(''));
+// The site never states where Holy Algorithm is based or who founded it (owner's instruction, 17 Dec 2026).
+{
+  const all = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : /\.(html|txt|json)$/.test(e.name) ? [path.join(d, e.name)] : []));
+  for (const f of all(dist)) {
+    const s = fs.readFileSync(f, 'utf8');
+    const t = s.split('is an independent app based in Lisbon, Portugal, and is not').join('is an independent app and is not');
+    if (t !== s) fs.writeFileSync(f, t);
+    must(!/Lisbon|Lisboa|Portugal/.test(t), 'location mentioned in ' + path.relative(dist, f));
+  }
+}
 console.log(`agents: /about, /facts.json and ${pages.length} comparison pages written; llms.txt and llms-full.txt updated; ${add.length} URLs added to the sitemap.`);
