@@ -8,11 +8,11 @@ import { createHash } from 'node:crypto';
 const dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
 // Agent-readiness step (17 Dec 2026): /about, key facts, comparison pages, llms.txt. Pinned and checksum-checked.
 {
-  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/f5890bd7506e1076bc9722426325eb25d053ba0b/site/scripts/agents.mjs');
+  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/915d6ac93fc86f26b48e3445ef532739c1e59cd6/site/scripts/agents.mjs');
   if (!r.ok) throw new Error('agents: fetch failed ' + r.status);
   const buf = Buffer.from(await r.arrayBuffer());
   const h = createHash('sha1').update(buf).digest('hex');
-  if (h !== '95a395f04978b5168b96135d755822411402d632') throw new Error('agents: checksum is ' + h);
+  if (h !== '25fe0532b29f6c9f263d80319e31dcdb5aae8a35') throw new Error('agents: checksum is ' + h);
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'agents-impl.mjs');
   fs.writeFileSync(f, buf);
   await import('./agents-impl.mjs');
@@ -313,7 +313,7 @@ for (const [target, label, sources] of LINKS) for (const src of sources) { if (!
 
 // AI-search freshness (14 Dec 2026): dateModified only moves when a page's main text changes. Hashes and dates
 // are kept in site/data/content-dates.json at a pinned commit; a page whose text differs gets the build date.
-const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/1275c275ccd81e7c081a8f031cbbd1a195cb240e/site/';
+const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/fc2666836ab343278bfec5f0bb299f837a0c947b/site/';
 const TODAY = new Date().toISOString().slice(0, 10);
 let DATES = {};
 try { const r = await fetch(PIN + 'data/content-dates.json'); if (r.ok) DATES = await r.json(); } catch {}
