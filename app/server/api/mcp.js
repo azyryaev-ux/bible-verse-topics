@@ -169,25 +169,36 @@ async function getVerse({ reference, translation }) {
   const text = `${p.reference} (${tr}): ${p.verses.length > 1 ? p.verses.map((v) => `[${v.verse}] ${v.text}`).join(' ') : p.verses[0].text}`;
   return result(text, { kind: 'passage', title: p.reference, translation: tr, verses: [{ reference: p.reference, text: passageText(p), why: '' }] });
 }
+// Both translations with every verse normalised and padded with spaces, so a search matches whole words only. Built once.
+const normed = {};
+const normText = async (tr) => normed[tr] || (normed[tr] = (await load(tr)).map((book) => book.map((ch) => ch.map((t) => ` ${norm(t)} `))));
+async function findExact(q, max = 5) {
+  const hits = [];
+  if (!q) return hits;
+  for (const tr of ['BSB', 'KJV']) {
+    for (const [bi, book] of (await normText(tr)).entries()) for (const [ci, ch] of book.entries()) for (const [vi, t] of ch.entries()) {
+      if (!t.includes(` ${q} `)) continue;
+      hits.push(`${fmt({ book: BOOK_OBJ[bi], ch: ci + 1, v: vi + 1, endCh: null, endV: null })} (${tr})`);
+      if (hits.length === max) return hits;
+    }
+  }
+  return hits;
+}
 async function isItInTheBible({ saying }) {
   const d = await load('data');
+  const q = norm(saying);
+  const hits = await findExact(q);
   const ranked = d.sayings.map((s) => ({ s, sc: score(saying, s.saying) })).sort((a, b) => b.sc - a.sc);
-  if (ranked[0] && ranked[0].sc >= 0.8) {
-    const s = ranked[0].s; const p = await passage(s.refs[0], 'BSB');
+  const best = ranked[0];
+  // Words that are in the Bible must not get the fact check of a different saying: "I am the way" is John 14:6, not
+  // "God works in mysterious ways". A loose match only wins when the exact words were not found.
+  if (best && best.sc >= 0.8 && (!hits.length || norm(best.s.saying).includes(q))) {
+    const s = best.s; const p = await passage(s.refs[0], 'BSB');
     const text = `${s.answer}\nClosest verse: ${s.refs[0]}${p ? ` (BSB): "${passageText(p)}"` : ''}\nOrigin: ${s.origin}\nMore: ${s.url}`;
     return result(text, { kind: 'saying', title: `Is "${s.saying}" in the Bible?`, verdict: s.verdict, answer: s.answer, origin: s.origin, url: s.url, verses: p ? [{ reference: p.reference, text: passageText(p), why: 'Closest real verse' }] : [] });
   }
-  // Not in the curated list: search the text of both translations for the exact words.
-  const q = norm(saying);
-  const hits = [];
-  if (q.split(' ').length >= 3) {
-    for (const tr of ['BSB', 'KJV']) {
-      const bible = await load(tr);
-      bible.forEach((book, bi) => book.forEach((ch, ci) => ch.forEach((t, vi) => { if (hits.length < 5 && norm(t).includes(q)) hits.push(`${fmt({ book: BOOK_OBJ[bi], ch: ci + 1, v: vi + 1, endCh: null, endV: null })} (${tr})`); })));
-    }
-  }
   const text = hits.length
-    ? `These exact words appear in the Bible: ${[...new Set(hits)].join(', ')}.`
+    ? `These exact words appear in the Bible: ${hits.join(', ')}.`
     : `Holy Algorithm has no fact check for this saying, and these exact words were not found in the Berean Standard Bible or the King James Version. It may be a paraphrase or not from the Bible; see ${SITE}/is-it-in-the-bible for 42 checked sayings.`;
   return result(text, { kind: 'search', title: `"${saying}"`, verdict: hits.length ? 'Found word for word' : 'Not found word for word', answer: text, url: `${SITE}/is-it-in-the-bible`, verses: [] });
 }
