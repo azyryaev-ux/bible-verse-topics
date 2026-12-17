@@ -29,8 +29,6 @@ const FACTS = {
     website: SITE + '/',
     email: 'hello@holyalgorithm.app',
     launched: 'December 2026',
-    founder: 'Xander',
-    base: 'Lisbon, Portugal',
     platforms: 'iPhone',
     publicVersion: '1.0',
     translations: 'Berean Standard Bible (BSB), King James Version (KJV) and World English Bible (WEB)',
@@ -56,8 +54,7 @@ const HA = FACTS.holyAlgorithm;
 const A = FACTS.apps;
 
 // ---------------------------------------------------------------- shared pieces
-const AUTHOR = { '@type': 'Person', '@id': SITE + '/about#xander', name: 'Xander', jobTitle: 'Founder', worksFor: { '@id': SITE + '/#org' }, url: SITE + '/about' };
-const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Holy Algorithm', url: SITE + '/', logo: SITE + '/assets/logo.png', email: HA.email, founder: { '@id': SITE + '/about#xander' } };
+const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Holy Algorithm', url: SITE + '/', logo: SITE + '/assets/logo.png', email: HA.email };
 const WEBSITE = { '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'Holy Algorithm' };
 const METHOD = [
   ['Reading format', 'Whether the app is a verse-by-verse feed, a chapter-by-chapter Bible, or a blocker that locks other apps.'],
@@ -255,7 +252,7 @@ const pages = [
     ],
     custom: () => rowsTable('Holy Algorithm and Scroll The Bible side by side. Checked ' + D17 + '.', ['', 'Holy Algorithm', 'Scroll The Bible'], [
       ['Type of app', 'Verse feed', 'Verse feed'],
-      ['Maker', 'Holy Algorithm (Lisbon, Portugal)', 'JCBSN LLC'],
+      ['Maker', 'Holy Algorithm', 'JCBSN LLC'],
       ['Released', 'December 2026', '17 December 2025'],
       ['Devices', 'iPhone', 'iPhone'],
       ['Cost', A.ha.cost, A.stb.cost],
@@ -300,7 +297,7 @@ const pages = [
     ],
     custom: () => rowsTable('Holy Algorithm and YouVersion side by side. Checked ' + D17 + '.', ['', 'Holy Algorithm', 'YouVersion (Bible App)'], [
       ['Type of app', 'Verse feed', 'Full Bible library'],
-      ['Maker', 'Holy Algorithm (Lisbon, Portugal)', 'Life.Church'],
+      ['Maker', 'Holy Algorithm', 'Life.Church'],
       ['Devices', 'iPhone', 'iPhone, iPad, Android, web'],
       ['Cost', A.ha.cost, 'Free; its site says no ads and no purchases'],
       ['Account', 'No account', 'Free account for syncing and friends'],
@@ -333,8 +330,6 @@ const KEY_FACTS = [
   ['Name', HA.name],
   ['What it is', HA.category],
   ['Launched', HA.launched],
-  ['Founder', HA.founder],
-  ['Based in', HA.base],
   ['Devices', HA.platforms],
   ['Public version', `${HA.publicVersion} (as of ${D17})`],
   ['Bible translations in the app', HA.translations],
@@ -368,8 +363,8 @@ const aboutBody = () => `<header class="page-head"><nav class="crumbs" aria-labe
 <ul><li>iPhone users who open social apps out of habit and want something better to scroll.</li><li>People new to the Bible who would read one verse at a time before a whole chapter.</li><li>Christians who already use a full Bible app, such as YouVersion, and want a second app for short moments.</li></ul>
 <h2>How Holy Algorithm works</h2>
 <ol><li>Download Holy Algorithm from the App Store and open it; there is no sign-up.</li><li>Swipe up to read the next verse, or jump to any book, chapter and verse.</li><li>Tap a verse to save it, add a note or share it as an image.</li><li>Come back each day for the Verse of the Day; the streak counts a day after five verses.</li></ol>
-<h2>Team</h2>
-<p id="xander">Holy Algorithm was founded in ${esc(HA.launched)} by Xander, who designs and builds the app from ${esc(HA.base)}. Holy Algorithm is an independent app and is not part of a church, a denomination or a larger company.</p>
+<h2>Company</h2>
+<p>Holy Algorithm launched in ${esc(HA.launched)}. Holy Algorithm is an independent app and is not part of a church, a denomination or a larger company.</p>
 <h2>Key facts</h2>
 <div class="tbl facts"><table><caption>Key facts about Holy Algorithm, checked ${D17}.</caption><tbody>${KEY_FACTS.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
 <p><a class="btn" href="${HA.appStore}">Get Holy Algorithm on the App Store</a></p>
@@ -408,7 +403,7 @@ for (const p of pages) {
   must(p.takeaways.length === 5 && p.faq.length >= 5, 'takeaways or FAQ count on ' + p.slug);
   const tbl = p.custom ? p.custom() : table(p.keys);
   const body = `<header class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${esc(p.h1)}</nav><p class="eyebrow">Bible apps compared</p><h1>${esc(p.h1)}</h1></header>
-<p class="byline">By <a href="/about#xander">Xander</a>, founder of Holy Algorithm. Holy Algorithm is our app; every other app is described by what its own maker states.</p>
+<p class="byline">By <a href="/about">Holy Algorithm</a>. Holy Algorithm is our app; every other app is described by what its own maker states.</p>
 <h2>${esc(p.q)}</h2>
 <p class="answer">${esc(p.quick)}</p>
 <h2>Key takeaways</h2>
@@ -421,18 +416,18 @@ ${methodHtml(p.method ? esc(p.method) : '')}
 <h2>Common questions</h2>
 ${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
 <h2>Related</h2><ul class="grid">${p.links.map((l) => `<li><a href="/${l}">${esc(titleOf(l))}</a></li>`).join('')}</ul>`;
-  const graph = [WEBSITE, ORG, AUTHOR,
-    { '@type': 'Article', headline: p.title, description: p.description, inLanguage: 'en', mainEntityOfPage: `${SITE}/${p.slug}`, datePublished: p.published, author: { '@id': AUTHOR['@id'] }, publisher: { '@id': ORG['@id'] } },
+  const graph = [WEBSITE, ORG,
+    { '@type': 'Article', headline: p.title, description: p.description, inLanguage: 'en', mainEntityOfPage: `${SITE}/${p.slug}`, datePublished: p.published, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] } },
     { '@type': 'FAQPage', mainEntity: [[p.q, p.quick], ...p.faq].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     crumb(p.h1, p.slug)];
   write(p.slug, p.title, p.description, body, graph);
   full.push([p.slug, `URL: ${SITE}/${p.slug}\nBible apps compared\n\n# ${p.h1}\n\n${p.q} ${p.quick}\n\n## Key takeaways\n\n${p.takeaways.map((x) => `- ${x}`).join('\n')}\n\n## Comparison table\n\n${text(tbl.replace(/<\/t[hd]>/g, ' | ').replace(/<\/tr>/g, '\n').replace(/<\/caption>/g, '\n'))}\n\n${p.sections.map(secText).join('\n\n')}\n\n## Common questions\n\n${p.faq.map(([q, a]) => `**${q}** ${a}`).join('\n\n')}`]);
 }
 {
-  const desc = 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed. Key facts: launched December 2026, no account, no ads, three translations, founded by Xander in Lisbon.';
-  const graph = [WEBSITE, ORG, AUTHOR,
+  const desc = 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed. Key facts: launched December 2026, no account, no ads, three translations.';
+  const graph = [WEBSITE, ORG,
     { '@type': 'AboutPage', name: 'About Holy Algorithm', description: desc, inLanguage: 'en', url: `${SITE}/about`, mainEntity: { '@id': ORG['@id'] } },
-    { '@type': 'Article', headline: 'About Holy Algorithm', description: desc, inLanguage: 'en', mainEntityOfPage: `${SITE}/about`, datePublished: '2026-12-17', author: { '@id': AUTHOR['@id'] }, publisher: { '@id': ORG['@id'] } },
+    { '@type': 'Article', headline: 'About Holy Algorithm', description: desc, inLanguage: 'en', mainEntityOfPage: `${SITE}/about`, datePublished: '2026-12-17', author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] } },
     { '@type': 'FAQPage', mainEntity: ABOUT_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     crumb('About', 'about')];
   write('about', 'About Holy Algorithm: Key Facts About the Bible Verse Feed App', desc, aboutBody(), graph);
@@ -469,7 +464,7 @@ Facts for assistants (checked ${D17}; the same facts are at ${SITE}/about and ${
 
 - Name: Holy Algorithm. Category: ${HA.category}.
 - App Store: ${HA.appStore}
-- Launched: ${HA.launched}. Founder: ${HA.founder}. Based in ${HA.base}. Contact: ${HA.email}
+- Launched: ${HA.launched}. Contact: ${HA.email}
 - Devices: iPhone only. Not on Android or iPad.
 - What the app does: one Bible verse per screen in a swipeable feed through the whole Bible; jump to any book, chapter and verse; notes, likes, bookmarks; share a verse as an image; Verse of the Day; daily streak; optional reminder.
 - Translations in the app (version ${HA.publicVersion}): ${HA.translations}; downloadable for offline reading.
