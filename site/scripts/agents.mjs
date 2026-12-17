@@ -82,7 +82,7 @@ const HA_IN_APP = [
   `Holy Algorithm version ${HA.publicVersion} includes three public-domain translations, the ${HA.translations}, which can be downloaded for offline reading.`,
   `Holy Algorithm needs no account and has no ads; its App Store privacy label is "Data Not Collected" (as of ${D17}).`,
 ];
-const STB_SEEN = 'We used Scroll The Bible on an iPhone on 15 December 2026. Beyond the verse feed it had a Discover tab, illustrated topics, reading plans grouped in sections (including a 10-day plan called "Learning to Pray") and a card on the home screen inviting readers to join an Advent plan.';
+const STB_SEEN = 'The Scroll The Bible App Store listing mentions a Discover feed of random verses, each with a study, Basic and Advanced modes, home screen widgets and a growing set of translations.';
 const PRICE_Q = ['How much does Holy Algorithm cost?', `Holy Algorithm has no ads and needs no account. A Premium subscription is planned with version 1.2; the current price is shown on the Holy Algorithm App Store listing (as of ${D17}).`];
 
 // ---------------------------------------------------------------- comparison pages
@@ -187,7 +187,6 @@ const pages = [
       ] },
       { h: 'When to stay with Scroll The Bible', list: ['Stay with Scroll The Bible if you use its studies, reading plans or widgets every day; no other feed in this list states the same combination.', 'Stay with Scroll The Bible if the Premium price is not a problem for you.', 'Stay with Scroll The Bible if you use an iPhone and do not need Android or iPad.'] },
     ],
-    method: STB_SEEN,
     faq: [
       ['Is there a free alternative to Scroll The Bible?', 'Yes. HolyScroller says on its App Store listing that it has no ads and no in-app purchases, and YouVersion says it is 100% free with no ads or purchases.'],
       ['Is Scroll The Bible available on Android?', `No. Scroll The Bible is listed for iPhone only (as of ${D17}). Sown is a verse-feed app for Android.`],
@@ -271,7 +270,6 @@ const pages = [
       { h: 'Choose Holy Algorithm if', list: ['You want only the feed, with no account to create and no ads.', 'You want your reading to stay on your phone: the Holy Algorithm privacy label is "Data Not Collected".', 'You like reading explanations on the web: holyalgorithm.app has 98 plain-English verse meanings and more than 60 topic pages.'] },
       { h: 'Where Holy Algorithm is weaker than Scroll The Bible', list: ['Holy Algorithm has fewer features than Scroll The Bible: no widgets, no reading plans and no in-app studies in version 1.0.', 'Holy Algorithm is new and has far fewer App Store ratings than Scroll The Bible.', 'Holy Algorithm offers three translations.'] },
     ],
-    method: STB_SEEN,
     faq: [
       ['Is Holy Algorithm a copy of Scroll The Bible?', 'No. Holy Algorithm and Scroll The Bible share the verse-feed format, which several apps use, including HolyScroller, Sown and Verse Instead. Holy Algorithm has its own design, wording and content.'],
       ['Which has more features, Holy Algorithm or Scroll The Bible?', 'Scroll The Bible has more features: studies, reading plans and widgets. Holy Algorithm version 1.0 is a plainer feed.'],
