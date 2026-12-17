@@ -6,6 +6,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 const dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
+// Agent-readiness step (17 Dec 2026): /about, key facts, comparison pages, llms.txt. Pinned and checksum-checked.
+{
+  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/98b8dc156788a78350bbc7c38b203244b12cfc3a/site/scripts/agents.mjs');
+  if (!r.ok) throw new Error('agents: fetch failed ' + r.status);
+  const buf = Buffer.from(await r.arrayBuffer());
+  const h = createHash('sha1').update(buf).digest('hex');
+  if (h !== '92457ecab35dc9375aa287b41638f02dec5227df') throw new Error('agents: checksum is ' + h);
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'agents-impl.mjs');
+  fs.writeFileSync(f, buf);
+  await import('./agents-impl.mjs');
+}
 const file = path.join(dist, 'index.html');
 const OLD = '"sameAs":["https://apps.apple.com/app/holy-algorithm/id6845108360"]';
 const NEW = '"sameAs":["https://apps.apple.com/app/holy-algorithm/id6845108360","https://www.producthunt.com/products/holy-algorithm","https://www.crunchbase.com/organization/holy-algorithm","https://github.com/azyryaev-ux/bible-verse-topics","https://doi.org/10.5281/zenodo.25138091","https://huggingface.co/datasets/alexanderselavy40/holy-algorithm-bible-topics","https://www.pinterest.com/holyalgorithm/","https://www.wikidata.org/wiki/Q142572445"]';
@@ -272,7 +283,7 @@ const FOOT = `<footer class="site-footer"><div class="wrap wide">
   <div class="foot-grid">
     <div class="foot-brand"><a class="wordmark" href="/">${LOGO}<span>Holy Algorithm</span></a><p>Scripture in the feed you already scroll. One verse at a time.</p>${BADGE}</div>
     ${col('Read', [['/topics', 'All topics'], ['/random-bible-verse', 'Random Bible verse'], ['/verse-of-the-day', 'Verse of the day'], ['/bible-quiz', 'Bible quiz'], ['/verse-meanings', 'Verse meanings'], ['/devotionals', 'Devotionals'], ['/es/versiculos-de-la-biblia', 'Español']])}
-    ${col('Company', [['/careers', 'Careers'], ['/data', 'Open data'], ['/chatgpt-app', 'Holy Algorithm for ChatGPT'], ['/support', 'Support'], ['/privacy', 'Privacy'], ['/terms', 'Terms']])}
+    ${col('Company', [['/about', 'About'], ['/careers', 'Careers'], ['/data', 'Open data'], ['/chatgpt-app', 'Holy Algorithm for ChatGPT'], ['/support', 'Support'], ['/privacy', 'Privacy'], ['/terms', 'Terms']])}
     ${col('Follow', [['https://pt.pinterest.com/holyalgorithm/', 'Pinterest'], ['https://www.producthunt.com/products/holy-algorithm', 'Product Hunt'], ['https://github.com/azyryaev-ux/bible-verse-topics', 'GitHub']])}
   </div>
   <div class="foot-legal">`;
@@ -302,7 +313,7 @@ for (const [target, label, sources] of LINKS) for (const src of sources) { if (!
 
 // AI-search freshness (14 Dec 2026): dateModified only moves when a page's main text changes. Hashes and dates
 // are kept in site/data/content-dates.json at a pinned commit; a page whose text differs gets the build date.
-const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/08dd0a8137feebbc06c19a4349b8fa7101e1689b/site/';
+const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/33a62cfcab7212d551a8daba863c2ba43c35a48a/site/';
 const TODAY = new Date().toISOString().slice(0, 10);
 let DATES = {};
 try { const r = await fetch(PIN + 'data/content-dates.json'); if (r.ok) DATES = await r.json(); } catch {}
