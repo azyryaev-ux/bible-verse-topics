@@ -8,11 +8,11 @@ import { createHash } from 'node:crypto';
 const dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
 // Agent-readiness step (17 Dec 2026): /about, key facts, comparison pages, llms.txt. Pinned and checksum-checked.
 {
-  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/915d6ac93fc86f26b48e3445ef532739c1e59cd6/site/scripts/agents.mjs');
+  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/4a1879e810c97ba2fa8589aa2dc7df656f8464e6/site/scripts/agents.mjs');
   if (!r.ok) throw new Error('agents: fetch failed ' + r.status);
   const buf = Buffer.from(await r.arrayBuffer());
   const h = createHash('sha1').update(buf).digest('hex');
-  if (h !== '25fe0532b29f6c9f263d80319e31dcdb5aae8a35') throw new Error('agents: checksum is ' + h);
+  if (h !== 'fecb3eeaaea154770015503b81f7eb6cd9151ba4') throw new Error('agents: checksum is ' + h);
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'agents-impl.mjs');
   fs.writeFileSync(f, buf);
   await import('./agents-impl.mjs');
