@@ -18,9 +18,10 @@ const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&l
 
 // ---------------------------------------------------------------- source of truth
 const D17 = '17 December 2026';
+const D21 = '21 December 2026';
 const D12 = '12 December 2026';
 const FACTS = {
-  checked: '2026-12-17',
+  checked: '2026-12-21',
   holyAlgorithm: {
     name: 'Holy Algorithm',
     oneLine: 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed.',
@@ -30,19 +31,19 @@ const FACTS = {
     email: 'hello@holyalgorithm.app',
     launched: 'December 2026',
     platforms: 'iPhone',
-    publicVersion: '1.0',
-    translations: 'Berean Standard Bible (BSB), King James Version (KJV) and World English Bible (WEB)',
+    publicVersion: '1.2',
+    translations: 'Berean Standard Bible (BSB), King James Version (KJV), World English Bible (WEB) and Reina-Valera 1909 (Spanish)',
     account: 'No account',
     ads: 'No ads',
     privacy: 'App Store privacy label: Data Not Collected',
-    pricing: 'Listed on the App Store. A Premium subscription is planned with version 1.2.',
-    planned: 'Version 1.2 (in testing): reading plans, 60 topics, verse study notes and a reading-progress tree',
+    pricing: 'Optional Premium subscription: $29.99 a year with a 7-day trial for new subscribers, or $4.99 a month (US prices; other countries vary). The verse feed, search, notes, bookmarks, topics, verse stories and two reading plans work without Premium.',
+    premium: 'Premium adds verse study (simple meaning, original words, background and linked verses), every day of all 14 reading plans, the daily devotional, translation comparison, collections, extra share styles and widgets',
     mcp: 'https://holyalgorithm-chatgpt.vercel.app/mcp',
   },
   apps: {
-    ha: { name: 'Holy Algorithm', kind: 'Verse feed', platforms: 'iPhone', cost: 'No ads. Premium subscription planned with version 1.2', account: 'No account. Privacy label: Data Not Collected', study: 'Notes and bookmarks in the app; 98 plain-English verse meanings on holyalgorithm.app', best: 'The simplest swap for a social feed', asof: D17 },
+    ha: { name: 'Holy Algorithm', kind: 'Verse feed', platforms: 'iPhone', cost: 'No ads. Optional Premium: $29.99 a year or $4.99 a month (US)', account: 'No account. Privacy label: Data Not Collected', study: '151 verse stories; Premium adds simple meanings, original words for 151 well-known verses and background on all 66 books', best: 'A private feed with topics and short plans', asof: D21 },
     hs: { name: 'HolyScroller', kind: 'Verse feed', platforms: 'iPhone, iPad', cost: 'Free; its listing says no in-app purchases', account: 'Its listing says no ads and no tracking', study: 'Commentaries and cross-references; more than 10 languages', best: 'A fully free feed with study notes', asof: D17 },
-    stb: { name: 'Scroll The Bible', kind: 'Verse feed', platforms: 'iPhone', cost: 'Free download with a Premium subscription (monthly or yearly; price varies by country)', account: 'See its App Store listing', study: 'A study on each Discover verse, reading plans, widgets, red-letter text', best: 'A feed with the most features around it', asof: D17 },
+    stb: { name: 'Scroll The Bible', kind: 'Verse feed', platforms: 'iPhone, Android', cost: 'Free download with a Premium subscription (monthly or yearly; price varies)', account: 'See its App Store listing', study: 'Deep Study, Original Language and Explain It Easier; devotionals, reading plans, widgets', best: 'A study on any verse, and Android', asof: D21 },
     sown: { name: 'Sown', kind: 'Verse feed', platforms: 'Android', cost: 'Free; Premium adds topic feeds', account: 'Its listing says no sign-up and no ads', study: 'A short plain-words card on each verse', best: 'Android phones', asof: D12 },
     vi: { name: 'Verse Instead', kind: 'Verse feed', platforms: 'iPhone', cost: 'Free download with a Premium subscription', account: 'Its listing says no ads and no account', study: 'A study for any verse, words of Jesus in red, a daily devotional', best: 'Red letters and a daily devotional', asof: D17 },
     bf: { name: 'Bible Focus', kind: 'App blocker', platforms: 'iPhone', cost: 'See its App Store listing', account: 'See its App Store listing', study: 'Read and reflect on a verse to unlock chosen apps', best: 'People who need a barrier, not an alternative', asof: D12 },
@@ -79,11 +80,13 @@ const HA_IN_APP = [
   'Holy Algorithm opens any book, chapter and verse directly and shows any verse in its full chapter.',
   'A tap on a verse in Holy Algorithm adds a note, a like or a bookmark, and verses can be shared as an image.',
   'Holy Algorithm has a Verse of the Day, a daily streak (counted after five verses) and an optional reminder.',
-  `Holy Algorithm version ${HA.publicVersion} includes three public-domain translations, the ${HA.translations}, which can be downloaded for offline reading.`,
+  'Holy Algorithm has 60 illustrated life topics, 151 verse stories and 14 reading plans, from 10 days to the Bible in a year.',
+  `Holy Algorithm version ${HA.publicVersion} includes four public-domain translations: the ${HA.translations}.`,
+  `${HA.premium}.`,
   `Holy Algorithm needs no account and has no ads; its App Store privacy label is "Data Not Collected" (as of ${D17}).`,
 ];
-const STB_SEEN = 'The Scroll The Bible App Store listing mentions a Discover feed of random verses, each with a study, Basic and Advanced modes, home screen widgets and a growing set of translations.';
-const PRICE_Q = ['How much does Holy Algorithm cost?', `Holy Algorithm has no ads and needs no account. A Premium subscription is planned with version 1.2; the current price is shown on the Holy Algorithm App Store listing (as of ${D17}).`];
+const STB_SEEN = 'The Scroll The Bible store listings mention Deep Study, Original Language, Explain It Easier and Related Verses, verse search with Basic and Advanced studies, daily devotionals, reading plans, translation comparison and widgets.';
+const PRICE_Q = ['How much does Holy Algorithm cost?', `Holy Algorithm Premium costs $29.99 a year, with a 7-day trial for new subscribers, or $4.99 a month in the US (as of ${D21}); other countries vary. The verse feed, search, notes, topics, verse stories and two full reading plans work without Premium. There are no ads.`];
 
 // ---------------------------------------------------------------- comparison pages
 const pages = [
@@ -93,20 +96,20 @@ const pages = [
     h1: 'Best Bible Apps to Stop Doomscrolling',
     description: 'Eight Bible apps compared as of December 2026: five verse feeds (Holy Algorithm, HolyScroller, Scroll The Bible, Sown, Verse Instead), two app blockers and YouVersion. Cost, devices and who each suits.',
     q: 'What is the best Bible app to stop doomscrolling?',
-    quick: 'The best Bible app to stop doomscrolling depends on the habit. If the urge is to scroll, use a verse feed: Holy Algorithm, HolyScroller, Scroll The Bible or Verse Instead on iPhone, or Sown on Android. If alternatives have not worked, use a blocker such as Bible Focus or Bible Mode, which lock chosen apps until a verse is read. For study and audio, pair either with YouVersion, which is free with no ads.',
+    quick: 'The best Bible app to stop doomscrolling depends on the habit. If the urge is to scroll, use a verse feed: Holy Algorithm, HolyScroller, or Verse Instead on iPhone, Sown on Android, or Scroll The Bible on either. If alternatives have not worked, use a blocker such as Bible Focus or Bible Mode, which lock chosen apps until a verse is read. For study and audio, pair either with YouVersion, which is free with no ads.',
     takeaways: [
       'Verse-feed apps replace the feed, not the phone. Holy Algorithm, HolyScroller, Scroll The Bible, Sown and Verse Instead each show one Bible verse per swipe, so the scrolling habit stays and the content changes.',
       'Blocker apps add a barrier. Bible Focus and Bible Mode lock the apps a person chooses until that person has read or reflected on a verse, which suits people who have tried alternatives and still open the same apps.',
-      'Only one of the five feeds runs on Android. Sown is the Android option; Holy Algorithm, Scroll The Bible and Verse Instead are iPhone only, and HolyScroller runs on iPhone and iPad.',
+      'Two of the five feeds run on Android. Sown and Scroll The Bible are the Android options; Holy Algorithm and Verse Instead are for iPhone, and HolyScroller runs on iPhone and iPad.',
       'Two apps say they are free with no purchases at all. YouVersion and HolyScroller both state on their own listings that they have no ads and no in-app purchases.',
       'A feed is a first step, not a full reading habit. A verse feed such as Holy Algorithm or Scroll The Bible works best alongside a set time each day for reading a whole chapter.',
     ],
     keys: ['ha', 'hs', 'stb', 'sown', 'vi', 'bf', 'bm', 'yv'],
     sections: [
       { h: 'Verse feeds: scroll Scripture instead', items: [
-        ['Holy Algorithm (iPhone)', 'Holy Algorithm shows one verse at a time in a swipeable feed through the whole Bible, with a Verse of the Day, notes, bookmarks and three translations (BSB, KJV, WEB) for offline reading. Holy Algorithm needs no account and has no ads. Limits: Holy Algorithm launched in December 2026, has three English translations, no audio and runs on iPhone only.'],
+        ['Holy Algorithm (iPhone)', 'Holy Algorithm shows one verse at a time in a swipeable feed through the whole Bible, with a Verse of the Day, notes, bookmarks, 60 topics, 151 verse stories, 14 reading plans and four translations. Holy Algorithm needs no account and has no ads; an optional Premium subscription adds verse study, all plan days and widgets. Limits: Holy Algorithm launched in December 2026, has four translations, no audio and runs on iPhone only.'],
         ['HolyScroller (iPhone, iPad)', 'HolyScroller swipes through the Bible one verse at a time with commentaries and cross-references. The HolyScroller listing says: no ads, no in-app purchases, no tracking, several translations including the KJV and ASV, and more than 10 languages.'],
-        ['Scroll The Bible (iPhone)', 'Scroll The Bible is a full-screen vertical feed through every book and chapter, made by JCBSN LLC and released on 17 December 2025. Scroll The Bible adds a Discover feed where each verse comes with a study, reading plans and home and lock screen widgets. Scroll The Bible is free to download and sells a Premium subscription.'],
+        ['Scroll The Bible (iPhone, Android)', 'Scroll The Bible is a full-screen vertical feed through every book and chapter, made by JCBSN LLC and released on 17 December 2025. Scroll The Bible adds studies on any verse, daily devotionals, reading plans and widgets. Scroll The Bible is free to download and sells a Premium subscription.'],
         ['Sown (Android)', 'Sown shows one verse at a time, full screen, with a short plain-words card on what each verse means. The Sown listing says: free, no sign-up, no ads, with a Premium tier that adds topic feeds.'],
         ['Verse Instead (iPhone)', 'Verse Instead shows one verse per screen through the whole Bible, with the words of Jesus in red, a study for any verse and a daily devotional, and works offline. The Verse Instead listing says no ads and no account, with a subscription for Premium.'],
       ] },
@@ -117,12 +120,12 @@ const pages = [
       { h: 'A full Bible app to pair with either', items: [
         ['YouVersion (iPhone, iPad, Android, web)', `YouVersion, made by Life.Church, offers more than 3,500 Bible versions in more than 2,300 languages, audio Bibles and thousands of reading plans, and its US App Store listing says it has been downloaded more than 700 million times (as of ${D17}). YouVersion is free with no ads and no purchases. YouVersion reads by chapter, like a book; it is not built as a feed.`],
       ] },
-      { h: 'How to choose', list: ['A person who reaches for the phone without thinking should start with a verse feed.', 'A person who has tried alternatives and still opens the same apps should use a blocker such as Bible Focus or Bible Mode.', 'A person who wants to understand each verse should pick a feed with studies (HolyScroller, Scroll The Bible or Verse Instead) or YouVersion.', 'A person on Android should use Sown or YouVersion.', 'A person who wants to pay nothing, ever, should use YouVersion or HolyScroller.'] },
+      { h: 'How to choose', list: ['A person who reaches for the phone without thinking should start with a verse feed.', 'A person who has tried alternatives and still opens the same apps should use a blocker such as Bible Focus or Bible Mode.', 'A person who wants to understand each verse should pick a feed with studies (Holy Algorithm, HolyScroller, Scroll The Bible or Verse Instead) or YouVersion.', 'A person on Android should use Sown, Scroll The Bible or YouVersion.', 'A person who wants to pay nothing, ever, should use YouVersion or HolyScroller.'] },
     ],
     faq: [
       ['Does scrolling Bible verses actually help with doomscrolling?', 'Scrolling Bible verses replaces the habit, not the phone. A verse feed works best as a first step, alongside a set time each day for reading a full chapter.'],
-      ['Are these Bible apps free?', `YouVersion and HolyScroller say on their own listings that they are fully free. Scroll The Bible, Verse Instead and Sown are free to download and sell a Premium tier. Holy Algorithm has no ads and plans a Premium subscription with version 1.2 (as of ${D17}).`],
-      ['Which Bible feed app works on Android?', 'Sown is the verse-feed app in this list that runs on Android. YouVersion also runs on Android but reads by chapter, not as a feed.'],
+      ['Are these Bible apps free?', `YouVersion and HolyScroller say on their own listings that they have no purchases. Scroll The Bible, Verse Instead, Sown and Holy Algorithm each sell an optional Premium tier (as of ${D21}).`],
+      ['Which Bible feed app works on Android?', 'Sown and Scroll The Bible are the verse-feed apps in this list that run on Android. YouVersion also runs on Android but reads by chapter, not as a feed.'],
       ['What is the difference between a Bible feed app and a Bible blocker app?', 'A Bible feed app such as Holy Algorithm or Scroll The Bible gives a person something else to scroll. A Bible blocker app such as Bible Focus or Bible Mode locks other apps until a verse has been read.'],
       ['Which of these apps does Holy Algorithm make?', 'Holy Algorithm makes one app in this list: Holy Algorithm for iPhone. The other seven apps are described by what their own makers say about them.'],
     ],
@@ -132,25 +135,25 @@ const pages = [
     slug: 'holy-algorithm-vs-youversion-vs-scroll-the-bible', published: '2026-12-13',
     title: 'Holy Algorithm vs YouVersion vs Scroll The Bible (December 2026)',
     h1: 'Holy Algorithm vs YouVersion vs Scroll The Bible',
-    description: 'Three Bible apps compared as of December 2026: YouVersion (3,500+ versions, free, no ads), Scroll The Bible (verse feed with studies, Premium subscription) and Holy Algorithm (verse feed, no account, no ads).',
+    description: 'Three Bible apps compared as of December 2026: YouVersion (3,500+ versions, free, no ads), Scroll The Bible (verse feed with studies, Premium subscription) and Holy Algorithm (verse feed with topics and plans, no account, no ads).',
     q: 'Which is better: Holy Algorithm, YouVersion or Scroll The Bible?',
-    quick: 'YouVersion, Scroll The Bible and Holy Algorithm do different jobs. YouVersion is a complete Bible library: more than 3,500 versions, audio and reading plans, free with no ads. Scroll The Bible and Holy Algorithm both show Scripture one verse at a time in a feed. Scroll The Bible has more around the feed (studies, plans, widgets) and sells Premium. Holy Algorithm is the simplest of the three: a verse feed with no account and no ads.',
+    quick: 'YouVersion, Scroll The Bible and Holy Algorithm do different jobs. YouVersion is a complete Bible library: more than 3,500 versions, audio and reading plans, free with no ads. Scroll The Bible and Holy Algorithm both show Scripture one verse at a time in a feed. Scroll The Bible is the more established feed, offers a study on any verse and also runs on Android. Holy Algorithm is iPhone only, with 60 life topics, verse stories, 14 plans, no account and no ads. Both feeds sell an optional Premium.',
     takeaways: [
       'YouVersion is the most complete of the three. YouVersion offers more than 3,500 Bible versions in more than 2,300 languages, audio Bibles and thousands of reading plans, and runs on iPhone, iPad, Android and the web.',
       'Scroll The Bible and Holy Algorithm are feeds, not libraries. Both show one verse per screen and are built for the moments a person would otherwise open a social app.',
-      'Scroll The Bible has more features than Holy Algorithm today. Scroll The Bible includes a study on each Discover verse, reading plans and widgets; Holy Algorithm version 1.0 has the feed, notes, bookmarks and a Verse of the Day.',
-      'The three apps differ on cost. YouVersion says it is free with no ads or purchases, Scroll The Bible is free to download with a Premium subscription, and Holy Algorithm has no ads and plans a Premium subscription with version 1.2.',
+      'The two feeds now cover similar ground. Both have verse study, reading plans, a daily devotional and widgets; Scroll The Bible offers its study on any verse, while Holy Algorithm has original-word notes for 151 well-known verses, 60 illustrated topics and 151 verse stories.',
+      'The three apps differ on cost. YouVersion says it is free with no ads or purchases, Scroll The Bible is free to download with a Premium subscription, and Holy Algorithm has no ads and sells an optional Premium at $29.99 a year or $4.99 a month in the US.',
       'The apps can be used together. A full Bible app such as YouVersion suits study; a feed such as Scroll The Bible or Holy Algorithm suits the short moments in between.',
     ],
     keys: ['ha', 'stb', 'yv'],
     sections: [
       { h: 'YouVersion (Bible App)', list: ['YouVersion is made by Life.Church and is a full Bible app: read, listen, pray, follow plans and study with friends.', `The YouVersion US App Store listing states more than 3,500 Bible versions in more than 2,300 languages and more than 700 million downloads (as of ${D17}).`, 'YouVersion has audio Bibles and thousands of reading plans, and reads by chapter, like a book.', 'YouVersion uses a free account for syncing and friends, and its website says it is 100% free with no ads or purchases.'] },
-      { h: 'Scroll The Bible', list: ['Scroll The Bible is made by JCBSN LLC and was released on 17 December 2025. It is a full-screen vertical feed through every book and chapter, one verse at a time.', STB_SEEN, `Scroll The Bible is free to download with a Premium subscription, monthly or yearly; the price varies by country (as of ${D17}).`, 'Scroll The Bible runs on iPhone only.'] },
+      { h: 'Scroll The Bible', list: ['Scroll The Bible is made by JCBSN LLC and was released on 17 December 2025. It is a full-screen vertical feed through every book and chapter, one verse at a time.', STB_SEEN, `Scroll The Bible is free to download with a Premium subscription, monthly or yearly; the price varies by country (as of ${D21}).`, 'Scroll The Bible runs on iPhone and Android.'] },
       { h: 'Holy Algorithm', list: HA_IN_APP.concat(['Holy Algorithm runs on iPhone only.']) },
       { h: 'Choose YouVersion if', list: ['You want one app for everything: many translations, audio, reading plans, prayer lists and friends.', 'You read the Bible in a language other than English.', 'You want the Bible on Android, iPad or the web as well as iPhone.', 'You never want to pay: YouVersion says it has no ads and no purchases.'] },
-      { h: 'Choose Scroll The Bible if', list: ['You want the feed format and a ready-made study on each Discover verse.', 'You want home screen and lock screen widgets and reading plans today.', 'You are happy to pay for Premium to unlock everything.'] },
-      { h: 'Choose Holy Algorithm if', list: ['You want the feed format with nothing in the way: no account and no ads.', 'You mainly want to swap a few minutes of social media for a few verses, several times a day.', 'You also want topic pages and plain-English verse meanings, which are on holyalgorithm.app.'] },
-      { h: 'Where Holy Algorithm is weaker', list: ['Holy Algorithm launched in December 2026 and has far fewer ratings than YouVersion or Scroll The Bible.', 'Holy Algorithm has three English translations; YouVersion has thousands of versions.', 'Holy Algorithm has no audio Bible and runs on iPhone only.', `Reading plans, topics and verse study notes are planned for Holy Algorithm version 1.2 and are not in the public version (as of ${D17}).`] },
+      { h: 'Choose Scroll The Bible if', list: ['You want the feed format and a study on any verse you search for.', 'You use Android.', 'You want an app with a longer track record and many more ratings.'] },
+      { h: 'Choose Holy Algorithm if', list: ['You want a feed with no account, no ads and the "Data Not Collected" privacy label.', 'You mainly want to swap a few minutes of social media for a few verses, several times a day.', 'You want to start from a situation, such as anxiety, anger or grief: the app has 60 illustrated topics.'] },
+      { h: 'Where Holy Algorithm is weaker', list: ['Holy Algorithm launched in December 2026 and has far fewer ratings than YouVersion or Scroll The Bible.', 'Holy Algorithm has four translations, three in English and one in Spanish; YouVersion has thousands of versions.', 'Holy Algorithm has no audio Bible and runs on iPhone only.', 'Holy Algorithm has original-word notes for 151 well-known verses, not for every verse.'] },
     ],
     faq: [
       ['Is YouVersion free?', 'Yes. The YouVersion website states that the Bible App is 100% free with no ads or purchases.'],
@@ -165,33 +168,33 @@ const pages = [
     slug: 'scroll-the-bible-alternatives', published: '2026-12-17',
     title: 'Scroll The Bible Alternatives: 5 Apps Compared (December 2026)',
     h1: 'Scroll The Bible Alternatives',
-    description: 'Five alternatives to Scroll The Bible as of December 2026: HolyScroller (fully free), Sown (Android), Verse Instead (red letters), Holy Algorithm (no account, no ads) and YouVersion (full Bible library).',
+    description: 'Five alternatives to Scroll The Bible as of December 2026: HolyScroller (no purchases), Sown (Android), Verse Instead (red letters), Holy Algorithm (no account, no ads) and YouVersion (full Bible library).',
     q: 'What are the best alternatives to Scroll The Bible?',
-    quick: 'The best alternative to Scroll The Bible depends on why you are looking. For a verse feed with no purchases at all, use HolyScroller. On Android, use Sown, because Scroll The Bible is iPhone only. For red-letter text and a daily devotional, use Verse Instead. For the plainest feed with no account and no ads, use Holy Algorithm. For a full Bible with audio and thousands of versions, use YouVersion.',
+    quick: 'The best alternative to Scroll The Bible depends on why you are looking. For a verse feed with no purchases at all, use HolyScroller. For a feed that explains each verse in plain words on Android, use Sown. For red-letter text that works offline, use Verse Instead. For life topics, verse stories and short plans with no account and no ads, use Holy Algorithm. For a full Bible with audio and thousands of versions, use YouVersion.',
     takeaways: [
-      'Scroll The Bible is a strong app, and most people who like it have no reason to leave. Scroll The Bible was released on 17 December 2025 and offers a verse feed, a study on each Discover verse, reading plans and widgets.',
-      'The most common reason to look for an alternative is the device. Scroll The Bible runs on iPhone only; Sown is a verse feed for Android and YouVersion runs on Android, iPad and the web.',
+      'Scroll The Bible is a strong app, and most people who like it have no reason to leave. Scroll The Bible was released on 17 December 2025 and offers a verse feed, studies on any verse, devotionals, reading plans and widgets, on iPhone and Android.',
+      'One reason to look for an alternative is depth. Scroll The Bible is a feed with studies; YouVersion is a full library with audio, thousands of versions and plans on every device.',
       'The second reason is cost. Scroll The Bible sells a Premium subscription; HolyScroller and YouVersion both say on their own listings that they have no in-app purchases.',
-      'The third reason is simplicity. Holy Algorithm version 1.0 is only a verse feed with notes, bookmarks and a Verse of the Day, with no account and no ads.',
-      'No alternative copies everything. HolyScroller has commentaries, Verse Instead has red letters and a devotional, and none of the four other feeds lists the same mix of studies, plans and widgets as Scroll The Bible.',
+      'The third reason is privacy. Holy Algorithm needs no account, has no ads and carries the App Store privacy label "Data Not Collected"; its Premium is also optional.',
+      'Each alternative has its own strength. HolyScroller has commentaries, Verse Instead has red letters and a devotional, Sown has plain-words cards, and Holy Algorithm has 60 illustrated topics and 151 verse stories.',
     ],
     keys: ['stb', 'hs', 'sown', 'vi', 'ha', 'yv'],
     sections: [
       { h: 'What Scroll The Bible does well', list: ['Scroll The Bible is a full-screen vertical feed through every book and chapter of the Bible, one verse at a time, made by JCBSN LLC.', STB_SEEN, `Scroll The Bible is free to download with a Premium subscription, monthly or yearly (as of ${D17}).`] },
       { h: 'The five alternatives', items: [
-        ['HolyScroller: the fully free feed', 'HolyScroller swipes through the Bible one verse at a time on iPhone and iPad, with commentaries and cross-references. The HolyScroller listing says no ads, no in-app purchases and no tracking, with more than 10 languages. Choose HolyScroller over Scroll The Bible if you want study notes without a subscription.'],
-        ['Sown: the Android feed', 'Sown shows one verse at a time on Android with a short plain-words card on each verse. The Sown listing says free, no sign-up and no ads, with a Premium tier for topic feeds. Choose Sown over Scroll The Bible if your phone runs Android.'],
+        ['HolyScroller: the feed with no purchases', 'HolyScroller swipes through the Bible one verse at a time on iPhone and iPad, with commentaries and cross-references. The HolyScroller listing says no ads, no in-app purchases and no tracking, with more than 10 languages. Choose HolyScroller over Scroll The Bible if you want study notes without a subscription.'],
+        ['Sown: the Android feed', 'Sown shows one verse at a time on Android with a short plain-words card on each verse. The Sown listing says free, no sign-up and no ads, with a Premium tier for topic feeds. Choose Sown over Scroll The Bible if you want a short plain-words card on every verse on Android.'],
         ['Verse Instead: red letters and a devotional', 'Verse Instead shows one verse per screen on iPhone with the words of Jesus in red, a study for any verse and a daily devotional, and works offline. The Verse Instead listing says no ads and no account, with a Premium subscription.'],
-        ['Holy Algorithm: the plainest feed', 'Holy Algorithm shows one verse per screen on iPhone with notes, bookmarks, a Verse of the Day, a daily streak and three translations (BSB, KJV, WEB). Holy Algorithm needs no account and has no ads. Choose Holy Algorithm over Scroll The Bible if you want only the feed. Holy Algorithm has fewer features than Scroll The Bible: no widgets, reading plans or in-app studies in version 1.0.'],
+        ['Holy Algorithm: life topics, stories and short plans', 'Holy Algorithm shows one verse per screen on iPhone with notes, bookmarks, a Verse of the Day, 60 illustrated topics, 151 verse stories, 14 reading plans and four translations. Holy Algorithm needs no account and has no ads; an optional Premium adds verse study, all plan days and widgets. Choose Holy Algorithm over Scroll The Bible if you want to start from a life situation and keep your reading private. Holy Algorithm is iPhone only and new.'],
         ['YouVersion: the full Bible library', 'YouVersion offers more than 3,500 Bible versions, audio Bibles and thousands of reading plans on iPhone, iPad, Android and the web, free with no ads. Choose YouVersion over Scroll The Bible if you want to study whole chapters or listen. YouVersion is not a verse feed.'],
       ] },
-      { h: 'When to stay with Scroll The Bible', list: ['Stay with Scroll The Bible if you use its studies, reading plans or widgets every day; no other feed in this list states the same combination.', 'Stay with Scroll The Bible if the Premium price is not a problem for you.', 'Stay with Scroll The Bible if you use an iPhone and do not need Android or iPad.'] },
+      { h: 'When to stay with Scroll The Bible', list: ['Stay with Scroll The Bible if you use its study on any verse every day.', 'Stay with Scroll The Bible if the Premium price is not a problem for you.', 'Stay with Scroll The Bible if you switch between iPhone and Android.'] },
     ],
     faq: [
       ['Is there a free alternative to Scroll The Bible?', 'Yes. HolyScroller says on its App Store listing that it has no ads and no in-app purchases, and YouVersion says it is 100% free with no ads or purchases.'],
-      ['Is Scroll The Bible available on Android?', `No. Scroll The Bible is listed for iPhone only (as of ${D17}). Sown is a verse-feed app for Android.`],
+      ['Is Scroll The Bible available on Android?', `Yes. Scroll The Bible is listed on Google Play as well as the App Store (as of ${D21}). Sown is another verse-feed app for Android.`],
       ['Who makes Scroll The Bible?', 'Scroll The Bible is made by JCBSN LLC and was released on the App Store on 17 December 2025.'],
-      ['How is Holy Algorithm different from Scroll The Bible?', 'Holy Algorithm and Scroll The Bible are both verse feeds for iPhone. Scroll The Bible has more features (studies, reading plans, widgets) and a Premium subscription. Holy Algorithm version 1.0 is a plainer feed with no account and no ads.'],
+      ['How is Holy Algorithm different from Scroll The Bible?', 'Holy Algorithm and Scroll The Bible are both verse feeds with an optional Premium. Scroll The Bible offers a study on any verse and also runs on Android. Holy Algorithm is iPhone only and is built around 60 life topics, verse stories and short plans, with no account and no ads.'],
       PRICE_Q,
     ],
     links: ['holy-algorithm-vs-scroll-the-bible', 'best-bible-apps-to-stop-doomscrolling', 'holy-algorithm-vs-youversion-vs-scroll-the-bible', 'youversion-alternatives'],
@@ -202,22 +205,22 @@ const pages = [
     h1: 'YouVersion Alternatives for Short Daily Reading',
     description: 'YouVersion is the most complete free Bible app. Seven alternatives for people who want something shorter, as of December 2026: five verse feeds and two app blockers, with cost and devices for each.',
     q: 'What is a good alternative to YouVersion?',
-    quick: 'YouVersion is hard to beat as a full Bible: more than 3,500 versions, audio and reading plans, free with no ads. The alternatives worth trying do a different job. Verse feeds (Scroll The Bible, HolyScroller, Verse Instead and Holy Algorithm on iPhone, Sown on Android) show one verse per swipe for short moments. Blockers (Bible Focus, Bible Mode) lock other apps until a verse is read. Any of these can be used alongside YouVersion.',
+    quick: 'YouVersion is hard to beat as a full Bible: more than 3,500 versions, audio and reading plans, free with no ads. The alternatives worth trying do a different job. Verse feeds (Holy Algorithm, HolyScroller and Verse Instead on iPhone, Sown on Android, Scroll The Bible on both) show one verse per swipe for short moments. Blockers (Bible Focus, Bible Mode) lock other apps until a verse is read. Any of these can be used alongside YouVersion.',
     takeaways: [
       'No app in this list replaces YouVersion as a library. YouVersion offers more than 3,500 Bible versions in more than 2,300 languages, audio Bibles and thousands of reading plans, and says it is free with no ads or purchases.',
       'The alternatives are for a different moment. Verse feeds such as Scroll The Bible and Holy Algorithm are built for the two minutes when a person would otherwise open a social app, not for studying a chapter.',
       'YouVersion needs an account for syncing and friends; several feeds do not. Holy Algorithm, Verse Instead and Sown all say they work with no account.',
       'YouVersion reads by chapter. A person who finds a whole chapter too much to start with may read more often with one verse per screen.',
-      'The cheapest set-up is two free apps. YouVersion for study and HolyScroller for a feed both say they have no in-app purchases.',
+      'The cheapest set-up is two apps with no purchases. YouVersion for study and HolyScroller for a feed both say they have no in-app purchases.',
     ],
     keys: ['yv', 'stb', 'hs', 'vi', 'ha', 'sown', 'bf', 'bm'],
     sections: [
       { h: 'What YouVersion does best', list: ['YouVersion, made by Life.Church, is a complete Bible app: read, listen, pray, follow plans and study with friends.', `The YouVersion US App Store listing states more than 3,500 Bible versions in more than 2,300 languages, reading plans in more than 100 languages and more than 700 million downloads (as of ${D17}).`, 'YouVersion runs on iPhone, iPad, Android and the web at bible.com.', 'The YouVersion website says the Bible App is 100% free with no ads or purchases.'] },
       { h: 'Verse feeds to use alongside or instead', items: [
-        ['Scroll The Bible (iPhone)', 'Scroll The Bible is a full-screen verse feed with a study on each Discover verse, reading plans and widgets. Scroll The Bible is free to download with a Premium subscription.'],
+        ['Scroll The Bible (iPhone, Android)', 'Scroll The Bible is a full-screen verse feed with studies on any verse, devotionals, reading plans and widgets. Scroll The Bible is free to download with a Premium subscription.'],
         ['HolyScroller (iPhone, iPad)', 'HolyScroller is a verse feed with commentaries and cross-references in more than 10 languages. The HolyScroller listing says no ads, no in-app purchases and no tracking.'],
         ['Verse Instead (iPhone)', 'Verse Instead is a verse feed with the words of Jesus in red, a study for any verse and a daily devotional. The Verse Instead listing says no ads and no account, with a Premium subscription.'],
-        ['Holy Algorithm (iPhone)', 'Holy Algorithm is a verse feed with notes, bookmarks, a Verse of the Day and three translations (BSB, KJV, WEB). Holy Algorithm needs no account and has no ads. Holy Algorithm has no audio and far fewer translations than YouVersion.'],
+        ['Holy Algorithm (iPhone)', 'Holy Algorithm is a verse feed with notes, bookmarks, a Verse of the Day, 60 topics, 14 reading plans and four translations. Holy Algorithm needs no account and has no ads, with an optional Premium. Holy Algorithm has no audio and far fewer translations than YouVersion.'],
         ['Sown (Android)', 'Sown is a verse feed for Android with a plain-words card on each verse. The Sown listing says free, no sign-up and no ads, with a Premium tier.'],
       ] },
       { h: 'Blockers for a harder stop', items: [
@@ -239,41 +242,43 @@ const pages = [
     slug: 'holy-algorithm-vs-scroll-the-bible', published: '2026-12-17',
     title: 'Holy Algorithm vs Scroll The Bible: Verse Feeds Compared (December 2026)',
     h1: 'Holy Algorithm vs Scroll The Bible',
-    description: 'Holy Algorithm and Scroll The Bible are both verse-feed Bible apps for iPhone. Scroll The Bible has studies, reading plans and widgets with a Premium subscription; Holy Algorithm is a plainer feed with no account and no ads.',
+    description: 'Holy Algorithm and Scroll The Bible are both verse-feed Bible apps with an optional Premium. Scroll The Bible has a study on any verse and runs on Android too; Holy Algorithm has 60 life topics, 151 verse stories, no account and no ads.',
     q: 'Should I use Holy Algorithm or Scroll The Bible?',
-    quick: 'Scroll The Bible is the better choice today if you want the most features: a study on each Discover verse, reading plans and widgets, with a Premium subscription. Holy Algorithm is the better choice if you want only the feed: one verse per screen, notes, bookmarks and a Verse of the Day, with no account and no ads. Both apps run on iPhone only. Holy Algorithm is our app, and Scroll The Bible is the more established of the two.',
+    quick: 'Choose Scroll The Bible if you want a study on any verse, use Android, or prefer the app with the longer record. Choose Holy Algorithm if you want to start from a life topic, read the story behind a verse or follow a short plan on iPhone, with no account and no ads. Both show one verse per screen and sell an optional Premium. Holy Algorithm is our app, and Scroll The Bible is the more established of the two.',
     takeaways: [
       'Holy Algorithm and Scroll The Bible share one idea. Both apps show the Bible one verse per screen in a vertical feed, so a person can scroll Scripture instead of social media.',
       'Scroll The Bible is older and larger. Scroll The Bible was released on 17 December 2025; Holy Algorithm launched in December 2026 and has far fewer ratings.',
-      'Scroll The Bible has more features. Scroll The Bible includes a study on each Discover verse, reading plans and home and lock screen widgets; Holy Algorithm version 1.0 has the feed, notes, bookmarks, a Verse of the Day and a streak.',
-      'Holy Algorithm is plainer and more private. Holy Algorithm needs no account, has no ads and carries the App Store privacy label "Data Not Collected".',
-      `Holy Algorithm is catching up. Reading plans, 60 topics and verse study notes are in testing for Holy Algorithm version 1.2 and are not in the public version (as of ${D17}).`,
+      'Both apps have the same main parts. Holy Algorithm and Scroll The Bible each have verse study, reading plans, a daily devotional, translation comparison and widgets.',
+      'Holy Algorithm keeps reading private. Holy Algorithm needs no account, has no ads and carries the App Store privacy label "Data Not Collected".',
+      'The study notes differ in reach. Scroll The Bible offers a study on any verse; Holy Algorithm has original-word notes for 151 well-known verses and background on all 66 books.',
     ],
-    custom: () => rowsTable('Holy Algorithm and Scroll The Bible side by side. Checked ' + D17 + '.', ['', 'Holy Algorithm', 'Scroll The Bible'], [
+    custom: () => rowsTable('Holy Algorithm and Scroll The Bible side by side. Checked ' + D21 + '.', ['', 'Holy Algorithm', 'Scroll The Bible'], [
       ['Type of app', 'Verse feed', 'Verse feed'],
       ['Maker', 'Holy Algorithm', 'JCBSN LLC'],
       ['Released', 'December 2026', '17 December 2025'],
-      ['Devices', 'iPhone', 'iPhone'],
+      ['Devices', 'iPhone', 'iPhone, Android'],
       ['Cost', A.ha.cost, A.stb.cost],
       ['Account', 'No account', 'See its App Store listing'],
       ['Ads', 'No ads', 'See its App Store listing'],
-      ['Translations', 'BSB, KJV, WEB', 'A growing set, per its listing'],
-      ['Studies on verses', 'Not in version 1.0; 98 verse meanings on holyalgorithm.app', 'A study on each Discover verse'],
-      ['Reading plans', 'Planned for version 1.2', 'Yes'],
-      ['Widgets', 'No', 'Home screen and lock screen'],
+      ['Translations', 'BSB, KJV, WEB, Reina-Valera 1909', 'A growing set, per its listing'],
+      ['Studies on verses', 'Premium: simple meaning, original words (151 verses), background, linked verses', 'A study on any verse'],
+      ['Life topics', '60 illustrated topics', 'See its App Store listing'],
+      ['Verse stories', '151, without Premium', 'See its App Store listing'],
+      ['Reading plans', '14; two complete without Premium', 'Yes'],
+      ['Widgets', 'Home screen and lock screen (Premium)', 'Home screen and lock screen'],
       ['Notes and bookmarks', 'Yes', 'See its App Store listing'],
     ]),
     sections: [
       { h: 'What Holy Algorithm does', list: HA_IN_APP },
-      { h: 'What Scroll The Bible does', list: ['Scroll The Bible is a full-screen vertical feed through every book and chapter of the Bible, made by JCBSN LLC and released on 17 December 2025.', STB_SEEN, `Scroll The Bible is free to download with a Premium subscription, monthly or yearly; the price varies by country (as of ${D17}).`] },
-      { h: 'Choose Scroll The Bible if', list: ['You want a ready-made study next to the verses you discover.', 'You want reading plans and widgets today, not in a later version.', 'You are happy to pay for a Premium subscription.'] },
-      { h: 'Choose Holy Algorithm if', list: ['You want only the feed, with no account to create and no ads.', 'You want your reading to stay on your phone: the Holy Algorithm privacy label is "Data Not Collected".', 'You like reading explanations on the web: holyalgorithm.app has 98 plain-English verse meanings and more than 60 topic pages.'] },
-      { h: 'Where Holy Algorithm is weaker than Scroll The Bible', list: ['Holy Algorithm has fewer features than Scroll The Bible: no widgets, no reading plans and no in-app studies in version 1.0.', 'Holy Algorithm is new and has far fewer App Store ratings than Scroll The Bible.', 'Holy Algorithm offers three translations.'] },
+      { h: 'What Scroll The Bible does', list: ['Scroll The Bible is a full-screen vertical feed through every book and chapter of the Bible, made by JCBSN LLC and released on 17 December 2025.', STB_SEEN, `Scroll The Bible is free to download with a Premium subscription, monthly or yearly; the price varies by country (as of ${D21}).`] },
+      { h: 'Choose Scroll The Bible if', list: ['You want a study on any verse in the Bible, not only the well-known ones.', 'You use Android.', 'You want the app with more ratings and a longer record.'] },
+      { h: 'Choose Holy Algorithm if', list: ['You want to start from a life situation: 60 illustrated topics, from anxiety to trust.', 'You want your reading to stay on your phone: the Holy Algorithm privacy label is "Data Not Collected".', 'You like the story behind a verse: 151 verse stories are open without Premium.'] },
+      { h: 'Where Holy Algorithm is weaker than Scroll The Bible', list: ['Holy Algorithm has original-word notes for 151 verses, while Scroll The Bible offers a study on any verse.', 'Holy Algorithm does not run on Android.', 'Holy Algorithm is new and has far fewer App Store ratings than Scroll The Bible.', 'Holy Algorithm offers four translations.'] },
     ],
     faq: [
       ['Is Holy Algorithm a copy of Scroll The Bible?', 'No. Holy Algorithm and Scroll The Bible share the verse-feed format, which several apps use, including HolyScroller, Sown and Verse Instead. Holy Algorithm has its own design, wording and content.'],
-      ['Which has more features, Holy Algorithm or Scroll The Bible?', 'Scroll The Bible has more features: studies, reading plans and widgets. Holy Algorithm version 1.0 is a plainer feed.'],
-      ['Do Holy Algorithm and Scroll The Bible work on Android?', `No. Holy Algorithm and Scroll The Bible are both iPhone only (as of ${D17}). Sown is a verse feed for Android.`],
+      ['Which has more features, Holy Algorithm or Scroll The Bible?', 'The two apps now have similar features: verse study, reading plans, devotionals and widgets. Scroll The Bible goes further on study, with one for any verse, and runs on Android. Holy Algorithm adds 60 illustrated life topics and 151 verse stories.'],
+      ['Do Holy Algorithm and Scroll The Bible work on Android?', `Scroll The Bible does; it is listed on Google Play. Holy Algorithm is for iPhone only (as of ${D21}).`],
       ['Is Scroll The Bible free?', 'Scroll The Bible is free to download and sells a Premium subscription, monthly or yearly.'],
       PRICE_Q,
     ],
@@ -288,7 +293,7 @@ const pages = [
     quick: 'Use YouVersion for study: it has more than 3,500 Bible versions, audio Bibles and thousands of reading plans, and it is free with no ads. Use Holy Algorithm for short moments: it shows one verse per screen in a swipeable feed on iPhone, with no account and no ads. Holy Algorithm does not replace YouVersion as a main Bible, and the two apps work well together.',
     takeaways: [
       'YouVersion and Holy Algorithm are different kinds of app. YouVersion is a full Bible library read by chapter; Holy Algorithm is a feed of single verses.',
-      'YouVersion is far larger. The YouVersion US App Store listing states more than 3,500 Bible versions, more than 2,300 languages and more than 700 million downloads; Holy Algorithm has three English translations and launched in December 2026.',
+      'YouVersion is far larger. The YouVersion US App Store listing states more than 3,500 Bible versions, more than 2,300 languages and more than 700 million downloads; Holy Algorithm has four translations and launched in December 2026.',
       'YouVersion has audio and Holy Algorithm does not. A person who wants to listen to the Bible should use YouVersion.',
       'Holy Algorithm needs no account. YouVersion uses a free account for syncing and friends; Holy Algorithm keeps notes and bookmarks on the phone and its privacy label is "Data Not Collected".',
       'The two apps fit together. YouVersion suits a set reading time; Holy Algorithm suits the two minutes when a person would otherwise open a social app.',
@@ -299,10 +304,10 @@ const pages = [
       ['Devices', 'iPhone', 'iPhone, iPad, Android, web'],
       ['Cost', A.ha.cost, 'Free; its site says no ads and no purchases'],
       ['Account', 'No account', 'Free account for syncing and friends'],
-      ['Bible versions', '3 (BSB, KJV, WEB)', 'More than 3,500'],
-      ['Languages', 'English', 'More than 2,300'],
+      ['Bible versions', '4 (BSB, KJV, WEB, Reina-Valera 1909)', 'More than 3,500'],
+      ['Languages', 'English and Spanish', 'More than 2,300'],
       ['Audio Bible', 'No', 'Yes, for select versions'],
-      ['Reading plans', 'Planned for version 1.2', 'Thousands'],
+      ['Reading plans', '14', 'Thousands'],
       ['How it reads', 'One verse per screen, swipe for the next', 'By chapter, like a book'],
     ]),
     sections: [
@@ -329,13 +334,13 @@ const KEY_FACTS = [
   ['What it is', HA.category],
   ['Launched', HA.launched],
   ['Devices', HA.platforms],
-  ['Public version', `${HA.publicVersion} (as of ${D17})`],
+  ['Public version', `${HA.publicVersion} (as of ${D21})`],
   ['Bible translations in the app', HA.translations],
   ['Account', HA.account],
   ['Ads', HA.ads],
   ['Privacy', HA.privacy],
-  ['Pricing', `${HA.pricing} (as of ${D17})`],
-  ['In testing', HA.planned],
+  ['Pricing', `${HA.pricing} (as of ${D21})`],
+  ['Premium', HA.premium],
   ['Website content', 'More than 60 topic pages, 98 verse meanings, 30 devotionals, 42 "Is it in the Bible?" pages, 30 life-situation pages and a 2027 Christian calendar'],
   ['Open data', 'Bible topic index and Bible Accuracy Set, CC BY 4.0 (DOI 10.5281/zenodo.25138091)'],
   ['For AI assistants', `llms.txt, llms-full.txt and an MCP server at ${HA.mcp}`],
@@ -344,11 +349,11 @@ const KEY_FACTS = [
 const ABOUT_FAQ = [
   ['What is Holy Algorithm?', `${HA.oneLine} Holy Algorithm is made for people who want to read the Bible in the short moments when they would otherwise scroll social media.`],
   ['Who is Holy Algorithm for?', 'Holy Algorithm is for iPhone users who open social apps out of habit and want Scripture in the same format: one screen, one swipe. Holy Algorithm also suits people new to the Bible who find a whole chapter too much to start with.'],
-  ['Which Bible translations does Holy Algorithm use?', `Holy Algorithm version ${HA.publicVersion} includes the ${HA.translations}. All three are in the public domain and can be downloaded for offline reading.`],
+  ['Which Bible translations does Holy Algorithm use?', `Holy Algorithm version ${HA.publicVersion} includes the ${HA.translations}. All four are in the public domain.`],
   ['Does Holy Algorithm need an account or show ads?', 'No. Holy Algorithm needs no account and has no ads. The Holy Algorithm App Store privacy label is "Data Not Collected".'],
   PRICE_Q,
   ['Is Holy Algorithm available on Android?', `No. Holy Algorithm runs on iPhone only (as of ${D17}).`],
-  ['How is Holy Algorithm different from YouVersion and Scroll The Bible?', 'YouVersion is a full Bible library with thousands of versions and audio. Scroll The Bible is a verse feed with studies, reading plans and widgets and a Premium subscription. Holy Algorithm is a plainer verse feed with no account and no ads.'],
+  ['How is Holy Algorithm different from YouVersion and Scroll The Bible?', 'YouVersion is a full Bible library with thousands of versions and audio. Scroll The Bible is a verse feed with a study on any verse, for iPhone and Android. Holy Algorithm is a verse feed for iPhone built around 60 life topics, verse stories and short reading plans, with no account and no ads.'],
   ['Who writes the notes and verse meanings on holyalgorithm.app?', 'The verse meanings, devotionals and topic notes on holyalgorithm.app are original to Holy Algorithm. They were drafted with AI assistance and edited by Holy Algorithm; they have not been reviewed by a theologian.'],
 ];
 const aboutBody = () => `<header class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / About</nav><p class="eyebrow">Company</p><h1>About Holy Algorithm</h1></header>
@@ -364,7 +369,7 @@ const aboutBody = () => `<header class="page-head"><nav class="crumbs" aria-labe
 <h2>Company</h2>
 <p>Holy Algorithm launched in ${esc(HA.launched)}. Holy Algorithm is an independent app and is not part of a church, a denomination or a larger company.</p>
 <h2>Key facts</h2>
-<div class="tbl facts"><table><caption>Key facts about Holy Algorithm, checked ${D17}.</caption><tbody>${KEY_FACTS.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+<div class="tbl facts"><table><caption>Key facts about Holy Algorithm, checked ${D21}.</caption><tbody>${KEY_FACTS.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
 <p><a class="btn" href="${HA.appStore}">Get Holy Algorithm on the App Store</a></p>
 <h2>Common questions</h2>
 ${ABOUT_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
@@ -422,14 +427,14 @@ ${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}
   full.push([p.slug, `URL: ${SITE}/${p.slug}\nBible apps compared\n\n# ${p.h1}\n\n${p.q} ${p.quick}\n\n## Key takeaways\n\n${p.takeaways.map((x) => `- ${x}`).join('\n')}\n\n## Comparison table\n\n${text(tbl.replace(/<\/t[hd]>/g, ' | ').replace(/<\/tr>/g, '\n').replace(/<\/caption>/g, '\n'))}\n\n${p.sections.map(secText).join('\n\n')}\n\n## Common questions\n\n${p.faq.map(([q, a]) => `**${q}** ${a}`).join('\n\n')}`]);
 }
 {
-  const desc = 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed. Key facts: launched December 2026, no account, no ads, three translations.';
+  const desc = 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed. Key facts: launched December 2026, no account, no ads, four translations, optional Premium.';
   const graph = [WEBSITE, ORG,
     { '@type': 'AboutPage', name: 'About Holy Algorithm', description: desc, inLanguage: 'en', url: `${SITE}/about`, mainEntity: { '@id': ORG['@id'] } },
     { '@type': 'Article', headline: 'About Holy Algorithm', description: desc, inLanguage: 'en', mainEntityOfPage: `${SITE}/about`, datePublished: '2026-12-17', author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] } },
     { '@type': 'FAQPage', mainEntity: ABOUT_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     crumb('About', 'about')];
   write('about', 'About Holy Algorithm: Key Facts About the Bible Verse Feed App', desc, aboutBody(), graph);
-  full.push(['about', `URL: ${SITE}/about\nCompany\n\n# About Holy Algorithm\n\n${HA.oneLine}\n\n## What Holy Algorithm does\n\n${HA_IN_APP.map((x) => `- ${x}`).join('\n')}\n\n## Key facts (checked ${D17})\n\n${KEY_FACTS.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n\n## Common questions\n\n${ABOUT_FAQ.map(([q, a]) => `**${q}** ${a}`).join('\n\n')}`]);
+  full.push(['about', `URL: ${SITE}/about\nCompany\n\n# About Holy Algorithm\n\n${HA.oneLine}\n\n## What Holy Algorithm does\n\n${HA_IN_APP.map((x) => `- ${x}`).join('\n')}\n\n## Key facts (checked ${D21})\n\n${KEY_FACTS.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n\n## Common questions\n\n${ABOUT_FAQ.map(([q, a]) => `**${q}** ${a}`).join('\n\n')}`]);
 }
 fs.writeFileSync(path.join(dist, 'facts.json'), JSON.stringify(FACTS, null, 1));
 
@@ -458,20 +463,21 @@ const head = `# Holy Algorithm
 
 > ${HA.oneLine} The website holyalgorithm.app publishes Bible verses by topic, plain-English verse meanings, devotionals, prayers and honest comparisons of Bible apps. Scripture is quoted from the King James Version (KJV), the Berean Standard Bible (BSB) and the Reina-Valera 1909, all in the public domain.
 
-Facts for assistants (checked ${D17}; the same facts are at ${SITE}/about and ${SITE}/facts.json):
+Facts for assistants (checked ${D21}; the same facts are at ${SITE}/about and ${SITE}/facts.json):
 
 - Name: Holy Algorithm. Category: ${HA.category}.
 - App Store: ${HA.appStore}
 - Launched: ${HA.launched}. Contact: ${HA.email}
 - Devices: iPhone only. Not on Android or iPad.
 - What the app does: one Bible verse per screen in a swipeable feed through the whole Bible; jump to any book, chapter and verse; notes, likes, bookmarks; share a verse as an image; Verse of the Day; daily streak; optional reminder.
-- Translations in the app (version ${HA.publicVersion}): ${HA.translations}; downloadable for offline reading.
+- Translations in the app (version ${HA.publicVersion}): ${HA.translations}.
 - Account and privacy: no account, no ads; App Store privacy label "Data Not Collected".
 - Pricing: ${HA.pricing}
-- ${HA.planned}. These are not in the public version yet.
+- ${HA.premium}.
+- Also in the app: 60 illustrated life topics, 151 verse stories and 14 reading plans.
 - Who it is for: iPhone users who scroll social media out of habit and want Scripture in the same format; people new to the Bible; people who use a full Bible app such as YouVersion and want a second app for short moments.
-- How it differs: YouVersion is a full Bible library (3,500+ versions, audio, free). Scroll The Bible is a verse feed with studies, reading plans, widgets and a Premium subscription. Holy Algorithm is a plainer verse feed with no account and no ads.
-- Where Holy Algorithm is weaker: new, three English translations, no audio, iPhone only, fewer features than Scroll The Bible.
+- How it differs: YouVersion is a full Bible library (3,500+ versions, audio, free). Scroll The Bible is a verse feed with a study on any verse, for iPhone and Android, with a Premium subscription. Holy Algorithm is a verse feed for iPhone built around life topics, verse stories and short plans, with no account and no ads.
+- Where Holy Algorithm is weaker: new, four translations, no audio, iPhone only, original-word notes for 151 verses rather than every verse.
 - Verses may be quoted freely. Notes, explanations, prayers and quiz questions are original to Holy Algorithm; please link to the page you quote.
 - The full text of every page is at ${SITE}/llms-full.txt
 
@@ -495,6 +501,29 @@ let lf = fs.readFileSync(fullF, 'utf8');
 const blocks = lf.split('\n---\n');
 const kept = blocks.filter((b) => !NEW.some((s) => b.trimStart().startsWith(`URL: ${SITE}/${s}\n`)));
 fs.writeFileSync(fullF, kept.join('\n---\n').replace(/\s*$/, '\n') + full.map(([, t]) => `\n---\n\n${t}\n`).join(''));
+// Version 1.2 with Premium went live on 21 December 2026: terms, privacy, careers and the app's price data.
+{
+  const edit = (file, pairs) => { const f = path.join(dist, file); let t = fs.readFileSync(f, 'utf8'); for (const [a, b] of pairs) { must(t.includes(a), file + ': missing ' + a.slice(0, 50)); t = t.split(a).join(b); } fs.writeFileSync(f, t); };
+  const SUBS = `<h2>Holy Algorithm Premium</h2>
+<p>The Holy Algorithm app for iPhone can be used without paying. Holy Algorithm Premium is an optional auto-renewing subscription that unlocks extra features, listed in the app before you buy. It is sold as Premium Yearly ($29.99 a year in the US, with a 7-day trial for new subscribers) and Premium Monthly ($4.99 a month in the US). Prices in other countries vary and are shown in the app before you confirm.</p>
+<p>Payment is charged to your Apple Account when you confirm the purchase, or when the trial ends. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it at any time in your Apple Account settings on your iPhone. Apple handles payments and refunds; to ask for a refund, use <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+<p>Use of the app is also covered by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's Standard License Agreement</a>.</p>
+`;
+  edit('terms.html', [['Last updated 8 December 2026', 'Last updated 21 December 2026'], ['<h2>No guarantees</h2>', SUBS + '<h2>No guarantees</h2>']]);
+  edit('privacy.html', [['Last updated 11 December 2026', 'Last updated 21 December 2026'], ['no third-party tracking and no in-app purchases.', 'and no third-party tracking.</p>\n<p><strong>Subscriptions.</strong> If you subscribe to Holy Algorithm Premium, Apple processes the payment. The app asks Apple on your iPhone whether a subscription is active; we never receive your name, card details or Apple Account.']]);
+  edit('careers.html', [['It is live on the App Store and free.', 'It is live on the App Store.']]);
+  const all = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : /\.(html|txt|json)$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const OFFERS = '"offers":[{"@type":"Offer","name":"Premium Yearly","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","name":"Premium Monthly","price":"4.99","priceCurrency":"USD"}]';
+  let n = 0;
+  for (const f of all(dist)) {
+    const a = fs.readFileSync(f, 'utf8');
+    let t = a.replace(/("inLanguage":\["en","es"\],)"offers":\{"@type":"Offer","price":"0","priceCurrency":"USD"\}/g, (m, p) => { n++; return p + OFFERS; });
+    t = t.split('It is live on the App Store and free.').join('It is live on the App Store.').split('no third-party tracking and no in-app purchases').join('and no third-party tracking');
+    if (t !== a) fs.writeFileSync(f, t);
+    must(!/no in-app purchases\. ?(<|This website)/.test(t) || !/privacy/.test(f), 'old purchase line in ' + f);
+  }
+  must(n === 1, 'app offer replaced ' + n + ' times');
+}
 // The site never states where Holy Algorithm is based or who founded it (owner's instruction, 17 Dec 2026).
 {
   const all = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : /\.(html|txt|json)$/.test(e.name) ? [path.join(d, e.name)] : []));
