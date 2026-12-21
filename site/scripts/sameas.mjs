@@ -391,3 +391,12 @@ for (const f of walk(dist)) {
 console.log(`sameas: home page sameAs updated; audit fixes on ${n} pages (${titles} titles shortened, ${links} links added).`);
 if (process.env.HA_DATES_OUT) fs.writeFileSync(process.env.HA_DATES_OUT, JSON.stringify(OUT, null, 0));
 console.log(`dates: ${Object.keys(DATES).length} known pages; ${dated} pages show a visible updated date; ${Object.values(OUT).filter((v) => v[1] !== TODAY).length} kept an earlier date.`);
+// Brand icon: same file as the App Store icon. Pinned; the script is checksum-checked.
+{
+  const base = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/c0a3831c3ad15a0338bd8a287c74cab10e652a0c/site/';
+  const get = async (p) => { if (process.env.HA_LOCAL) return fs.readFileSync(path.join(process.env.HA_LOCAL, p)); const r = await fetch(base + p); if (!r.ok) throw new Error('brand: fetch failed ' + p + ' ' + r.status); return Buffer.from(await r.arrayBuffer()); };
+  const js = await get('scripts/brand.mjs');
+  if (!process.env.HA_LOCAL && createHash('sha1').update(js).digest('hex') !== '35c3f51e520684be402ac7a0b3d60b1e73faf0f5') throw new Error('brand: checksum');
+  const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'brand-impl.mjs'); fs.writeFileSync(f, js);
+  await (await import('./brand-impl.mjs')).default(dist, (n) => get('media/' + n));
+}
