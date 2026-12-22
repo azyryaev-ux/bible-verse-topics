@@ -8,11 +8,11 @@ import { createHash } from 'node:crypto';
 const dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
 // Agent-readiness step (17 Dec 2026): /about, key facts, comparison pages, llms.txt. Pinned and checksum-checked.
 {
-  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/4a1879e810c97ba2fa8589aa2dc7df656f8464e6/site/scripts/agents.mjs');
+  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/55a09b33d32949c25275ffc3efa2c61ea85c3db2/site/scripts/agents.mjs');
   if (!r.ok) throw new Error('agents: fetch failed ' + r.status);
   const buf = Buffer.from(await r.arrayBuffer());
   const h = createHash('sha1').update(buf).digest('hex');
-  if (h !== 'fecb3eeaaea154770015503b81f7eb6cd9151ba4') throw new Error('agents: checksum is ' + h);
+  if (h !== '73db2f7cebc745f8ca4e29b4128144046b8980a2') throw new Error('agents: checksum is ' + h);
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'agents-impl.mjs');
   fs.writeFileSync(f, buf);
   await import('./agents-impl.mjs');
@@ -313,7 +313,7 @@ for (const [target, label, sources] of LINKS) for (const src of sources) { if (!
 
 // AI-search freshness (14 Dec 2026): dateModified only moves when a page's main text changes. Hashes and dates
 // are kept in site/data/content-dates.json at a pinned commit; a page whose text differs gets the build date.
-const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/6485b5d8d5f4283bab9e26da7dd21cb634ee2307/site/';
+const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/649ba8a68fd67770802b21e1d2287c11cde4a573/site/';
 const TODAY = new Date().toISOString().slice(0, 10);
 let DATES = {};
 try { const r = await fetch(PIN + 'data/content-dates.json'); if (r.ok) DATES = await r.json(); } catch {}
@@ -336,11 +336,11 @@ try {
   let buf;
   if (process.env.HA_LOCAL) buf = fs.readFileSync(path.join(process.env.HA_LOCAL, 'scripts/aeo2.mjs'));
   else {
-    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/6485b5d8d5f4283bab9e26da7dd21cb634ee2307/site/scripts/aeo2.mjs');
+    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/55a09b33d32949c25275ffc3efa2c61ea85c3db2/site/scripts/aeo2.mjs');
     if (!r.ok) throw new Error('aeo2: fetch failed ' + r.status);
     buf = Buffer.from(await r.arrayBuffer());
     const h = createHash('sha1').update(buf).digest('hex');
-    if (h !== '719fbe603e0f3ec2c538c62db9110886aafe9851') throw new Error('aeo2: checksum is ' + h);
+    if (h !== '5651e206bbd78babf700911b0a116ac6412a84a2') throw new Error('aeo2: checksum is ' + h);
   }
   fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'aeo2-impl.mjs'), buf);
   (await import('./aeo2-impl.mjs')).pre(dist);
