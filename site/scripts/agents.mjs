@@ -36,12 +36,12 @@ const FACTS = {
     account: 'No account',
     ads: 'No ads',
     privacy: 'App Store privacy label: Data Not Collected',
-    pricing: 'Optional Premium subscription: $29.99 a year with a 7-day trial for new subscribers, or $4.99 a month (US prices; other countries vary). The verse feed, search, notes, bookmarks, topics, verse stories and two reading plans work without Premium.',
+    pricing: 'Free to download, with an optional Premium subscription: $29.99 a year with a 7-day trial for new subscribers, or $4.99 a month (US prices; other countries vary). The verse feed, search, notes, bookmarks, topics, verse stories and two reading plans work without Premium.',
     premium: 'Premium adds verse study (simple meaning, original words, background and linked verses), every day of all 14 reading plans, the daily devotional, translation comparison, collections, extra share styles and widgets',
     mcp: 'https://holyalgorithm-chatgpt.vercel.app/mcp',
   },
   apps: {
-    ha: { name: 'Holy Algorithm', kind: 'Verse feed', platforms: 'iPhone', cost: 'No ads. Optional Premium: $29.99 a year or $4.99 a month (US)', account: 'No account. Privacy label: Data Not Collected', study: '151 verse stories; Premium adds simple meanings, original words for 151 well-known verses and background on all 66 books', best: 'A private feed with topics and short plans', asof: D21 },
+    ha: { name: 'Holy Algorithm', kind: 'Verse feed', platforms: 'iPhone', cost: 'Free to download, no ads. Optional Premium: $29.99 a year or $4.99 a month (US)', account: 'No account. Privacy label: Data Not Collected', study: '151 verse stories; Premium adds simple meanings, original words for 151 well-known verses and background on all 66 books', best: 'A private feed with topics and short plans', asof: D21 },
     hs: { name: 'HolyScroller', kind: 'Verse feed', platforms: 'iPhone, iPad', cost: 'Free; its listing says no in-app purchases', account: 'Its listing says no ads and no tracking', study: 'Commentaries and cross-references; more than 10 languages', best: 'A fully free feed with study notes', asof: D17 },
     stb: { name: 'Scroll The Bible', kind: 'Verse feed', platforms: 'iPhone, Android', cost: 'Free download with a Premium subscription (monthly or yearly; price varies)', account: 'See its App Store listing', study: 'Deep Study, Original Language and Explain It Easier; devotionals, reading plans, widgets', best: 'A study on any verse, and Android', asof: D21 },
     sown: { name: 'Sown', kind: 'Verse feed', platforms: 'Android', cost: 'Free; Premium adds topic feeds', account: 'Its listing says no sign-up and no ads', study: 'A short plain-words card on each verse', best: 'Android phones', asof: D12 },
@@ -86,7 +86,7 @@ const HA_IN_APP = [
   `Holy Algorithm needs no account and has no ads; its App Store privacy label is "Data Not Collected" (as of ${D17}).`,
 ];
 const STB_SEEN = 'The Scroll The Bible store listings mention Deep Study, Original Language, Explain It Easier and Related Verses, verse search with Basic and Advanced studies, daily devotionals, reading plans, translation comparison and widgets.';
-const PRICE_Q = ['How much does Holy Algorithm cost?', `Holy Algorithm Premium costs $29.99 a year, with a 7-day trial for new subscribers, or $4.99 a month in the US (as of ${D21}); other countries vary. The verse feed, search, notes, topics, verse stories and two full reading plans work without Premium. There are no ads.`];
+const PRICE_Q = ['How much does Holy Algorithm cost?', `Holy Algorithm is free to download. The verse feed, search, notes, topics, verse stories and two full reading plans work without Premium. Premium is optional and costs $29.99 a year, with a 7-day trial for new subscribers, or $4.99 a month in the US (as of ${D21}); other countries vary. There are no ads.`];
 
 // ---------------------------------------------------------------- comparison pages
 const pages = [
@@ -513,7 +513,7 @@ fs.writeFileSync(fullF, kept.join('\n---\n').replace(/\s*$/, '\n') + full.map(([
   edit('privacy.html', [['Last updated 11 December 2026', 'Last updated 21 December 2026'], ['no third-party tracking and no in-app purchases.', 'and no third-party tracking.</p>\n<p><strong>Subscriptions.</strong> If you subscribe to Holy Algorithm Premium, Apple processes the payment. The app asks Apple on your iPhone whether a subscription is active; we never receive your name, card details or Apple Account.']]);
   edit('careers.html', [['It is live on the App Store and free.', 'It is live on the App Store.']]);
   const all = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : /\.(html|txt|json)$/.test(e.name) ? [path.join(d, e.name)] : []));
-  const OFFERS = '"offers":[{"@type":"Offer","name":"Premium Yearly","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","name":"Premium Monthly","price":"4.99","priceCurrency":"USD"}]';
+  const OFFERS = '"offers":[{"@type":"Offer","name":"Free download (verse feed, search, notes, bookmarks, topics, verse stories)","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Premium Yearly","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","name":"Premium Monthly","price":"4.99","priceCurrency":"USD"}]';
   let n = 0;
   for (const f of all(dist)) {
     const a = fs.readFileSync(f, 'utf8');

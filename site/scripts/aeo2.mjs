@@ -6,7 +6,7 @@ const SITE = 'https://holyalgorithm.app';
 const TR = 'Berean Standard Bible (BSB), King James Version (KJV), World English Bible (WEB) and Reina-Valera 1909 (Spanish)';
 const FAQ = [
   ['What is Holy Algorithm?', 'Holy Algorithm is a Bible app for iPhone that shows Scripture one verse at a time in a swipeable feed. It is made for people who want to read the Bible in the short moments when they would otherwise scroll social media.'],
-  ['How much does Holy Algorithm cost?', 'The verse feed, search, notes, bookmarks, topics, verse stories and two reading plans work without Premium. Premium is $29.99 a year, with a 7-day trial for new subscribers, or $4.99 a month in the US; other countries vary. It adds verse study, all 14 reading plans, the daily devotional, translation comparison, collections and widgets.'],
+  ['How much does Holy Algorithm cost?', 'Holy Algorithm is free to download. The verse feed, search, notes, bookmarks, topics, verse stories and two reading plans work without Premium. Premium is optional: $29.99 a year, with a 7-day trial for new subscribers, or $4.99 a month in the US; other countries vary. It adds verse study, all 14 reading plans, the daily devotional, translation comparison, collections and widgets.'],
   ['Which Bible translations are in the app?', `The app has four public-domain translations: ${TR}.`],
   ['Is Holy Algorithm on Android or iPad?', 'Not at the moment. Holy Algorithm runs on iPhone only.'],
   ['How is Holy Algorithm different from YouVersion?', 'YouVersion is a full Bible library with thousands of versions and audio. Holy Algorithm shows one verse per screen in a feed, with life topics, verse stories and short reading plans. It needs no account and has no ads.'],
