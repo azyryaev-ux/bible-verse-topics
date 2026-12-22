@@ -313,7 +313,7 @@ for (const [target, label, sources] of LINKS) for (const src of sources) { if (!
 
 // AI-search freshness (14 Dec 2026): dateModified only moves when a page's main text changes. Hashes and dates
 // are kept in site/data/content-dates.json at a pinned commit; a page whose text differs gets the build date.
-const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/b66b1435e7d1b380b86fdfdbbb5de34a501472fe/site/';
+const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/6485b5d8d5f4283bab9e26da7dd21cb634ee2307/site/';
 const TODAY = new Date().toISOString().slice(0, 10);
 let DATES = {};
 try { const r = await fetch(PIN + 'data/content-dates.json'); if (r.ok) DATES = await r.json(); } catch {}
@@ -331,6 +331,20 @@ try {
     fs.writeFileSync(hf, fs.readFileSync(hf, 'utf8').split('"logo":"https://holyalgorithm.app/favicon.svg"').join('"logo":"https://holyalgorithm.app/assets/logo.png"'));
   }
 } catch {}
+// AEO changes (22 Dec 2026). Pinned and checksum-checked.
+{
+  let buf;
+  if (process.env.HA_LOCAL) buf = fs.readFileSync(path.join(process.env.HA_LOCAL, 'scripts/aeo2.mjs'));
+  else {
+    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/6485b5d8d5f4283bab9e26da7dd21cb634ee2307/site/scripts/aeo2.mjs');
+    if (!r.ok) throw new Error('aeo2: fetch failed ' + r.status);
+    buf = Buffer.from(await r.arrayBuffer());
+    const h = createHash('sha1').update(buf).digest('hex');
+    if (h !== '719fbe603e0f3ec2c538c62db9110886aafe9851') throw new Error('aeo2: checksum is ' + h);
+  }
+  fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'aeo2-impl.mjs'), buf);
+  (await import('./aeo2-impl.mjs')).pre(dist);
+}
 let dated = 0;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
 const ldRe = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
@@ -400,3 +414,4 @@ console.log(`dates: ${Object.keys(DATES).length} known pages; ${dated} pages sho
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), 'brand-impl.mjs'); fs.writeFileSync(f, js);
   await (await import('./brand-impl.mjs')).default(dist, (n) => get('media/' + n));
 }
+(await import('./aeo2-impl.mjs')).post(dist, OUT);
