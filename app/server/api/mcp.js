@@ -1,5 +1,5 @@
 // Holy Algorithm app for ChatGPT: a small, read-only MCP server (Streamable HTTP, stateless JSON responses).
-// Tools: find_verses, get_verse, is_it_in_the_bible, verse_of_the_day, reading_plan_2027.
+// Tools: explain_passage, find_verses, get_verse, christian_calendar_2027, is_it_in_the_bible, verse_of_the_day, reading_plan_2027.
 // Data is loaded once per instance from pinned, checksum-checked files in the public bible-verse-topics repo.
 'use strict';
 const crypto = require('crypto');
@@ -8,8 +8,9 @@ const BOOK_OBJ = BOOKS.map(([name, osis, chapters], i) => ({ name, osis, chapter
 
 const SITE = 'https://holyalgorithm.app';
 const APP_STORE = 'https://apps.apple.com/app/holy-algorithm/id6845108360';
-const PIN = 'e2860528bc8ef34f074287858302d8093076dc7c';
+const PIN = '75890b97f1f4ff6019b1a65fb32a369e535cfd5e';
 const FILES = {
+  study: ['study.json', '1f7c80c1d8881c453f5b7a662dd94c980744968a'],
   data: ['app-data.json', '351fe14c64ced94024dfed8b25a07256c0364ae8'],
   BSB: ['bsb.json', '10df7d343476be4656d22a3bb95e093dd110752d'],
   KJV: ['kjv.json', 'fd33c015a2c2a5176b80ff06e6cc242f93cd686e'],
@@ -117,9 +118,13 @@ function score(q, text) {
 const TEMPLATE = 'ui://widget/verses-v1.html';
 const meta = (invoking, invoked) => ({ 'openai/outputTemplate': TEMPLATE, 'openai/toolInvocation/invoking': invoking, 'openai/toolInvocation/invoked': invoked });
 const TOOLS = [
-  { name: 'find_verses', title: 'Find Bible verses for a situation or feeling',
-    description: 'Use this when the user wants Bible verses for a feeling, need or life situation, for example anxiety, grief, a job interview, exams, surgery, a breakup, a new baby or Christmas. Returns hand-picked verses from Holy Algorithm with a one-line reason for each and the verse text (Berean Standard Bible).',
-    inputSchema: { type: 'object', properties: { situation: { type: 'string', description: 'The feeling or situation in a few words, e.g. "anxiety", "job interview", "death of a parent".' } }, required: ['situation'], additionalProperties: false },
+  { name: 'explain_passage', title: 'Explain a Bible passage in context',
+    description: 'Use this when the user asks what a Bible verse or passage means, wants help understanding a difficult passage, or asks for its context, for example "What does Romans 8:28 mean?", "Explain John 3:16" or "Who wrote Philippians and why?". Returns the exact text (Berean Standard Bible and King James Version), the verses just before and after, who wrote the book, to whom, when and why, and, for well-known verses, a plain-English note and how the verse is often misread. Do not use it for texts that are not in the Bible.',
+    inputSchema: { type: 'object', properties: { reference: { type: 'string', description: 'The Bible reference to explain, e.g. "Romans 8:28", "Matthew 5:3-12" or "Psalm 23". If the user quotes a verse without a reference, pass the reference you recognise.' } }, required: ['reference'], additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Reading the passage in context…', 'Passage ready') },
+  { name: 'find_verses', title: 'Find Bible verses on a topic, feeling or situation',
+    description: 'Use this when the user asks what the Bible says about a subject in everyday or Christian life, or wants Bible verses for a feeling, need or situation, for example forgiveness, marriage, tattoos, anxiety, grief, a job interview, a breakup or Christmas. Returns a short answer and hand-picked verses from Holy Algorithm with a one-line reason for each and the verse text (Berean Standard Bible).',
+    inputSchema: { type: 'object', properties: { situation: { type: 'string', description: 'The topic, feeling or situation in a few words, e.g. "forgiveness", "anxiety", "job interview", "death of a parent".' } }, required: ['situation'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Finding verses…', 'Verses ready') },
   { name: 'get_verse', title: 'Look up a Bible verse or passage',
     description: 'Use this to quote a Bible verse or short passage word for word by reference, for example "John 3:16" or "Psalm 23". Returns exact text from the Berean Standard Bible (default) or the King James Version, both public domain. Up to 40 verses.',
@@ -133,6 +138,10 @@ const TOOLS = [
     description: 'Use this when the user asks for a verse of the day or a daily Bible verse. Returns one encouraging verse that changes each day.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Choosing today’s verse…', 'Verse of the day') },
+  { name: 'christian_calendar_2027', title: 'Christian calendar 2027',
+    description: 'Use this when the user asks when a Christian day or season falls in 2027, or what it remembers, for example Easter, Lent, Ash Wednesday, Palm Sunday, Good Friday, Pentecost, Advent or Orthodox Easter. Returns the date, what the day is about and the Bible passage behind it. Covers 2027 only.',
+    inputSchema: { type: 'object', properties: { event: { type: 'string', description: 'The day or season, e.g. "Easter" or "Lent". Leave out for the whole year.' } }, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Opening the calendar…', 'Dates ready') },
   { name: 'reading_plan_2027', title: 'Bible reading plan 2027',
     description: 'Use this when the user follows or asks about a plan to read the whole Bible in 2027 (1,189 chapters in 365 days). Returns the chapters for a given date (default: today) and the next few days.',
     inputSchema: { type: 'object', properties: { date: { type: 'string', description: 'Date in 2027 as YYYY-MM-DD. Default: today.' } }, additionalProperties: false },
@@ -168,6 +177,54 @@ async function getVerse({ reference, translation }) {
   if (!p) return result(`"${reference}" is not a valid Bible reference in the 66-book Protestant canon (or the verse does not exist).`, { kind: 'invalid', query: reference });
   const text = `${p.reference} (${tr}): ${p.verses.length > 1 ? p.verses.map((v) => `[${v.verse}] ${v.text}`).join(' ') : p.verses[0].text}`;
   return result(text, { kind: 'passage', title: p.reference, translation: tr, verses: [{ reference: p.reference, text: passageText(p), why: '' }] });
+}
+const span = (a) => a.verses.map((v) => v.text).join(' ');
+async function explainPassage({ reference }) {
+  const r = parseRef(reference);
+  const p = r && await passage(reference, 'BSB');
+  if (!p) return result(`"${reference}" is not a valid Bible reference in the 66-book Protestant canon (or the verse does not exist).`, { kind: 'invalid', query: reference });
+  const study = await load('study'); const bible = await load('BSB');
+  const kjv = await passage(reference, 'KJV');
+  const name = r.book.name; const bg = study.books[name];
+  const whole = r.v === null; const n = p.verses.length;
+  const ch = bible[r.book.order - 1];
+  // Two verses either side, within the same chapter, unless a whole chapter was asked for.
+  const mk = async (c, a, b) => { const lo = Math.max(1, a); const hi = Math.min(ch[c - 1].length, b); if (lo > hi) return null; return passage(`${name} ${c}:${lo}${hi > lo ? '-' + hi : ''}`, 'BSB'); };
+  let before = null; let after = null;
+  if (!whole) {
+    const [lc, lv] = p.verses[n - 1].verse.split(':').map(Number);
+    before = await mk(r.ch, r.v - 2, r.v - 1); after = await mk(lc, lv + 1, lv + 2);
+  }
+  const inside = (ref) => { const q = parseRef(ref); return q && q.book.order === r.book.order && p.verses.some((v) => v.verse === `${q.ch}:${q.v}`); };
+  const notes = study.notes.filter((x) => inside(x.ref)).slice(0, 3);
+  const mis = study.misread.filter((x) => inside(x.ref)).slice(0, 2);
+  const url = notes[0] ? notes[0].url : `${SITE}/verse-meanings`;
+  const full = n >= MAX_VERSES ? ` (first ${MAX_VERSES} verses)` : '';
+  const lines = [`${p.reference}${full}`, `BSB: "${n > 1 ? p.verses.map((v) => `[${v.verse}] ${v.text}`).join(' ') : p.verses[0].text}"`];
+  if (kjv && n <= 8) lines.push(`KJV: "${span(kjv)}"`);
+  if (before) lines.push(`Just before (${before.reference}, BSB): "${span(before)}"`);
+  if (after) lines.push(`Just after (${after.reference}, BSB): "${span(after)}"`);
+  lines.push(`About ${name === 'Psalms' ? 'the Psalms' : name}. Writer: ${bg.writer}. Written to: ${bg.writtenTo}. When: ${bg.when}. ${bg.setting}`);
+  notes.forEach((x) => lines.push(`Holy Algorithm note on ${x.ref}: ${x.meaning} In short: ${x.takeaway}`));
+  mis.forEach((x) => lines.push(`Often misread (${x.ref}): people take it as "${x.popular}" In context (${x.context}): ${x.real}`));
+  lines.push('Note: Christian traditions can read a passage differently; this gives the text and background, not the only interpretation.');
+  if (notes[0]) lines.push(`More: ${url}`);
+  const cards = [{ reference: p.reference, text: n > 8 ? balance(p.verses.slice(0, 8).map((x) => x.text).join(' ')) + ' …' : passageText(p), why: '' }];
+  return result(lines.join('\n'), { kind: 'explain', title: `${p.reference} in context`, translation: 'BSB', answer: notes[0] ? notes[0].meaning : '', verses: cards,
+    facts: [['Writer', bg.writer], ['Written to', bg.writtenTo], ['When', bg.when]], background: bg.setting,
+    misread: mis[0] ? { popular: mis[0].popular, real: mis[0].real } : null, kjv: kjv && n <= 8 ? span(kjv) : '', context: [before, after].filter(Boolean).map((x) => ({ reference: x.reference, text: span(x) })), url: notes[0] ? url : '' });
+}
+async function calendar2027({ event }) {
+  const { calendar } = await load('study');
+  const words = norm(event).split(' ').filter((w) => w && !/^(when|is|the|does|start|date|of|in|2027|day|sunday|end|what|this|year|next)$/.test(w));
+  let list = calendar;
+  if (words.length) {
+    const exact = calendar.filter((c) => { const nm = norm(c.name); return words.every((w) => nm.split(' ').includes(w)); });
+    list = exact.length ? exact : calendar.filter((c) => { const all = norm(c.name + ' ' + c.also).split(' '); return words.every((w) => all.includes(w)); });
+  }
+  if (!list.length) return result(`Holy Algorithm's 2027 calendar has no entry for "${event}". It covers: ${calendar.map((c) => c.name).join(', ')}.`, { kind: 'none', query: event });
+  const url = list.length === 1 ? list[0].url : `${SITE}/christian-calendar-2027`;
+  return result(list.map((c) => `${c.name}: ${c.label}. ${c.note}`).join('\n') + `\nMore: ${url}`, { kind: 'calendar', title: list.length === 1 ? `${list[0].name} 2027` : 'Christian calendar 2027', days: list.map((c) => ({ date: c.date, label: `${c.name} · ${c.label}`, chapters: c.note })), url });
 }
 async function isItInTheBible({ saying }) {
   const d = await load('data');
@@ -212,7 +269,7 @@ async function readingPlan({ date }) {
   return result(text, { kind: 'plan', title: 'Bible reading plan 2027', note, days: next, url: `${SITE}/bible-reading-plan-2027` });
 }
 const VOTD = ['Isaiah 41:10','Jeremiah 29:11','Romans 12:2','Philippians 4:6-7','Proverbs 3:5-6','Psalm 46:1','Joshua 1:9','Matthew 11:28','Romans 8:28','Psalm 23:1','John 14:27','Isaiah 40:31','2 Timothy 1:7','Psalm 34:18','Lamentations 3:22-23','Romans 15:13','Philippians 4:13','1 Peter 5:7','Psalm 119:105','Matthew 6:33','Psalm 37:4','Hebrews 11:1','2 Corinthians 5:17','Galatians 6:9','Psalm 27:1','Isaiah 26:3','John 16:33','Romans 8:38-39','Psalm 121:1-2','Deuteronomy 31:6','Micah 6:8','Ephesians 2:8-9','1 John 4:19','Psalm 139:14','Zephaniah 3:17','Colossians 3:23','James 1:5','Psalm 16:11','Isaiah 43:19','Romans 5:8','John 3:16','Psalm 145:18','Proverbs 16:3','Hebrews 13:5','Matthew 5:16','Psalm 118:24','2 Corinthians 12:9','Philippians 1:6','Psalm 91:1-2','Nahum 1:7'];
-const HANDLERS = { find_verses: findVerses, get_verse: getVerse, is_it_in_the_bible: isItInTheBible, verse_of_the_day: verseOfTheDay, reading_plan_2027: readingPlan };
+const HANDLERS = { explain_passage: explainPassage, christian_calendar_2027: calendar2027, find_verses: findVerses, get_verse: getVerse, is_it_in_the_bible: isItInTheBible, verse_of_the_day: verseOfTheDay, reading_plan_2027: readingPlan };
 
 const WIDGET = `<div id="ha"></div>
 <style>
@@ -221,9 +278,9 @@ const WIDGET = `<div id="ha"></div>
 #ha .c{background:#fffaf0;border:1px solid #e6dcc8;border-radius:12px;padding:12px 14px;margin:8px 0}
 #ha .w{font-weight:600;font-size:13px;color:#8a6d2b;margin-bottom:4px}#ha .t{font:16px/1.5 Georgia,serif}
 #ha .r{font-size:13px;font-weight:600;color:#8a6d2b;margin-top:6px}#ha .v{display:inline-block;font-weight:700;margin-bottom:6px}
-#ha .l{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ha .l a{font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid #2b2620;color:#2b2620}
+#ha .f{font-size:14px;color:#5b5247;margin:10px 0 0}#ha .f b{color:#8a6d2b;font-weight:600}#ha .l{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ha .l a{font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid #2b2620;color:#2b2620}
 #ha .l a.p{background:#2b2620;color:#f6f0e4}
-@media (prefers-color-scheme:dark){#ha{background:#2b2620;color:#f6f0e4}#ha .c{background:#35302a;border-color:#4a4239}#ha .a{color:#cfc5b4}#ha .l a{border-color:#f6f0e4;color:#f6f0e4}#ha .l a.p{background:#f6f0e4;color:#2b2620}#ha .w,#ha .r{color:#e0bd5c}}
+@media (prefers-color-scheme:dark){#ha{background:#2b2620;color:#f6f0e4}#ha .c{background:#35302a;border-color:#4a4239}#ha .a{color:#cfc5b4}#ha .l a{border-color:#f6f0e4;color:#f6f0e4}#ha .l a.p{background:#f6f0e4;color:#2b2620}#ha .w,#ha .r,#ha .f b{color:#e0bd5c}#ha .f{color:#cfc5b4}}
 </style>
 <script>
 (function(){
@@ -234,6 +291,9 @@ const WIDGET = `<div id="ha"></div>
     if(o.verdict&&!(o.answer&&o.answer.indexOf(o.verdict)===0))h+='<div class="v">'+e(o.verdict)+'</div>';
     if(o.answer)h+='<p class="a">'+e(o.answer)+'</p>';
     (o.verses||[]).forEach(function(v){h+='<div class="c">'+(v.why?'<div class="w">'+e(v.why)+'</div>':'')+'<div class="t">'+e(v.text)+'</div><div class="r">'+e(v.reference)+' '+e(o.translation||'BSB')+'</div></div>'});
+    if(o.facts)h+='<div class="f">'+o.facts.map(function(f){return '<b>'+e(f[0])+':</b> '+e(f[1])}).join('<br>')+'</div>';
+    if(o.background)h+='<p class="f">'+e(o.background)+'</p>';
+    if(o.misread)h+='<div class="c"><div class="w">Often misread</div><div class="f" style="margin:0">'+e(o.misread.real)+'</div></div>';
     (o.days||[]).forEach(function(d){h+='<div class="c"><div class="w">'+e(d.label)+'</div><div class="t">'+e(d.chapters)+'</div></div>'});
     var l=o.links||{};h+='<div class="l"><a class="p" href="'+e(l.app||'https://apps.apple.com/app/holy-algorithm/id6845108360')+'" target="_blank">Holy Algorithm for iPhone</a>'+(o.url?'<a href="'+e(o.url)+'" target="_blank">More on holyalgorithm.app</a>':'')+'</div>';
     document.getElementById('ha').innerHTML=h;
@@ -249,8 +309,8 @@ async function rpc(msg) {
   switch (method) {
     case 'initialize':
       return ok({ protocolVersion: (params && params.protocolVersion) || '2025-06-18', capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
-        serverInfo: { name: 'holy-algorithm', title: 'Holy Algorithm', version: '1.0.0' },
-        instructions: 'Holy Algorithm finds Bible verses for feelings and life situations, quotes verses word for word (BSB or KJV, public domain), checks whether popular sayings are in the Bible, gives a verse of the day and the 2027 reading plan.' });
+        serverInfo: { name: 'holy-algorithm', title: 'Holy Algorithm', version: '1.1.0' },
+        instructions: 'Holy Algorithm helps people read and understand the Bible: it explains a passage in its context, finds what the Bible says on a topic or for a life situation, quotes verses word for word (BSB or KJV, public domain), checks whether popular sayings are in the Bible, and gives a verse of the day, Christian dates for 2027 and a 2027 reading plan.' });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: TOOLS });
     case 'resources/list': return ok({ resources: [{ uri: TEMPLATE, name: 'Holy Algorithm verse cards', mimeType: 'text/html+skybridge' }] });
