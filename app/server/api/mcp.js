@@ -124,7 +124,7 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Reading the passage in context…', 'Passage ready') },
   { name: 'find_verses', title: 'Find Bible verses on a topic, feeling or situation',
     description: 'Use this when the user asks what the Bible says about a subject in everyday or Christian life, or wants Bible verses for a feeling, need or situation, for example forgiveness, marriage, tattoos, anxiety, grief, a job interview, a breakup or Christmas. Returns a short answer and hand-picked verses from Holy Algorithm with a one-line reason for each and the verse text (Berean Standard Bible).',
-    inputSchema: { type: 'object', properties: { situation: { type: 'string', description: 'The topic, feeling or situation in a few words, e.g. "forgiveness", "anxiety", "job interview", "death of a parent".' } }, required: ['situation'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { situation: { type: 'string', description: 'The user\'s own situation, feeling or topic in a few words, as they put it, e.g. "job interview", "death of a parent", "forgiveness", "anxiety". Keep the situation itself: for "verses for my job interview" pass "job interview", not "confidence" or "courage".' } }, required: ['situation'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Finding verses…', 'Verses ready') },
   { name: 'get_verse', title: 'Look up a Bible verse or passage',
     description: 'Use this to quote a Bible verse or short passage word for word by reference, for example "John 3:16" or "Psalm 23". Returns exact text from the Berean Standard Bible (default) or the King James Version, both public domain. Up to 40 verses.',
@@ -157,6 +157,12 @@ async function findVerses({ situation }) {
     ...d.situations.map((s) => ({ kind: 's', s, sc: Math.max(score(situation, s.phrase) * 1.2, score(situation, s.title)) })),
     ...d.topics.map((t) => ({ kind: 't', t, sc: score(situation, t.title.replace(/^Bible Verses (About|for) /i, '')) })),
   ].sort((a, b) => b.sc - a.sc);
+  // A list such as "confidence, courage and trust before a job interview": also try each part on its own, situations first.
+  const parts = String(situation || '').split(/[,;/]|\band\b|\bor\b|\bbefore\b|\bfor\b/i).map((x) => x.trim()).filter((x) => toks0(x).length);
+  if (parts.length > 1 && (!cands[0] || cands[0].sc < 0.65 || cands[0].kind === 't')) {
+    for (const c of cands) { const label = c.kind === 's' ? c.s.phrase : c.t.title.replace(/^Bible Verses (About|for) /i, ''); const m = Math.max(...parts.map((x) => score(x, label))); if (m >= 1) c.sc = Math.max(c.sc, m * (c.kind === 's' ? 1.2 : 0.8)); }
+    cands.sort((x, y) => y.sc - x.sc);
+  }
   const best = cands[0];
   if (!best || best.sc < 0.65) {
     const sugg = d.topics.slice(0, 12).map((t) => t.title.replace(/^Bible Verses (About|for) /i, ''));
