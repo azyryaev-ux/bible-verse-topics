@@ -232,6 +232,7 @@ async function calendar2027({ event }) {
   const url = list.length === 1 ? list[0].url : `${SITE}/christian-calendar-2027`;
   return result(list.map((c) => `${c.name}: ${c.label}. ${c.note}`).join('\n') + `\nMore: ${url}`, { kind: 'calendar', title: list.length === 1 ? `${list[0].name} 2027` : 'Christian calendar 2027', days: list.map((c) => ({ date: c.date, label: `${c.name} · ${c.label}`, chapters: c.note })), url });
 }
+const searchable = (ref, top) => !!top && top.ref === ref;
 async function isItInTheBible({ saying }) {
   const d = await load('data');
   const ranked = d.sayings.map((s) => ({ s, sc: score(saying, s.saying) })).sort((a, b) => b.sc - a.sc);
@@ -249,14 +250,21 @@ async function isItInTheBible({ saying }) {
     return result(text, { kind: 'search', title, verdict: 'Word for word', answer: `These words are in the Bible, in ${h.ref}.`, url, translation: h.tr, verses: [{ reference: h.ref, text: h.text, why: 'The real verse' }] });
   }
   const top = found.close[0];
+  // A few famous lines whose wording comes from a modern translation we don't hold: name the translation instead of calling it a misquote.
+  const KNOWN = [['Psalm 46:5', /will not fall/, 'New International Version (NIV)'], ['Proverbs 31:25', /without fear of the future/, 'New Living Translation (NLT)'], ['Philippians 4:13', /christ who strengthens me/, 'New King James Version (NKJV)'], ['Philippians 4:13', /through him who gives me strength/, 'New International Version (NIV)'], ['Proverbs 3:5', /do not lean on your own understanding/, 'English Standard Version (ESV)'], ['Isaiah 40:31', /find new strength/, 'New Living Translation (NLT)']];
+  const k = KNOWN.find((x) => x[1].test(norm(saying)) && searchable(x[0], top));
+  if (k) {
+    const p = await passage(k[0], 'BSB');
+    return result(`Yes. This is the wording of ${k[0]} in the ${k[2]}. The Berean Standard Bible words it: "${passageText(p)}"`, { kind: 'search', title, verdict: `Yes: ${k[0]}`, answer: `This is how the ${k[2]} words it. In the Berean Standard Bible:`, url, translation: 'BSB', verses: [{ reference: p.reference, text: passageText(p), why: 'The same verse in the BSB' }] });
+  }
   const strong = top && top.sc >= 0.7; const maybe = top && !strong && top.sc >= 0.42 && top.got >= 14;
-  const other = 'Only the Berean Standard Bible and the King James Version were checked. Modern translations such as the NIV, NLT or ESV can word a verse differently, so do not state that the quote is not in the Bible on this result alone.';
+  const other = 'Only the Berean Standard Bible and the King James Version were checked. Modern translations such as the NIV, NLT or ESV can word a verse differently, so if you recognise the wording from another published translation, say which one, and do not call the quote a misquote or say it is not in the Bible on this result alone.';
   const text = strong
-    ? `Close, but not word for word: ${top.ref} (${top.tr}) says "${top.text}" The quote may be a paraphrase, another translation or a misquote; compare the wording. ${other}`
+    ? `The quote matches ${top.ref}, worded differently in the ${top.tr}: "${top.text}" It may be the exact wording of another translation, or a paraphrase; compare the wording. ${other}`
     : maybe ? `No exact match. It may be a loose version of ${top.ref} (${top.tr}): "${top.text}" or it may be unrelated; compare the meaning. ${other}`
     : `No match found. ${other}`;
-  const answer = strong ? 'It may be a paraphrase, another translation or a misquote. Compare the wording:' : maybe ? 'It may be a loose version of this verse, or from another translation:' : 'Checked against every verse of the Berean Standard Bible and the King James Version. Other translations can word a verse differently.';
-  return result(text, { kind: 'search', title, verdict: strong ? 'Close, but not word for word' : maybe ? 'No exact match' : 'No match found', answer, url, translation: top ? top.tr : 'BSB', verses: strong || maybe ? [{ reference: top.ref, text: top.text, why: strong ? 'Closest verse' : 'Possibly related' }] : [] });
+  const answer = strong ? 'It may be the exact wording of another translation, or a paraphrase. Compare:' : maybe ? 'It may be a loose version of this verse, or from another translation:' : 'Checked against every verse of the Berean Standard Bible and the King James Version. Other translations can word a verse differently.';
+  return result(text, { kind: 'search', title, verdict: strong ? `Matches ${top.ref}, worded differently` : maybe ? 'No exact match' : 'No match found', answer, url, translation: top ? top.tr : 'BSB', verses: strong || maybe ? [{ reference: top.ref, text: top.text, why: strong ? 'Closest verse' : 'Possibly related' }] : [] });
 }
 // Every verse of both translations, normalised once per instance.
 let INDEX = null;
