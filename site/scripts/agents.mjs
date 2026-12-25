@@ -367,7 +367,7 @@ const aboutBody = () => `<header class="page-head"><nav class="crumbs" aria-labe
 <h2>How Holy Algorithm works</h2>
 <ol><li>Download Holy Algorithm from the App Store and open it; there is no sign-up.</li><li>Swipe up to read the next verse, or jump to any book, chapter and verse.</li><li>Tap a verse to save it, add a note or share it as an image.</li><li>Come back each day for the Verse of the Day; the streak counts a day after five verses.</li></ol>
 <h2>Company</h2>
-<p>Holy Algorithm launched in ${esc(HA.launched)}. Holy Algorithm is an independent app and is not part of a church, a denomination or a larger company.</p>
+<p>Holy Algorithm launched in ${esc(HA.launched)}. This website and the Holy Algorithm app for ChatGPT are published by Kotemi LLC. Holy Algorithm is not part of a church or a denomination.</p>
 <h2>Key facts</h2>
 <div class="tbl facts"><table><caption>Key facts about Holy Algorithm, checked ${D21}.</caption><tbody>${KEY_FACTS.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
 <p><a class="btn" href="${HA.appStore}">Get Holy Algorithm on the App Store</a></p>
@@ -488,7 +488,7 @@ ${pages.map((p) => `- [${p.title}](${SITE}/${p.slug}): ${p.description}`).join('
 
 ## For AI agents and developers
 
-- [MCP server](${HA.mcp}): Model Context Protocol endpoint with five tools: find_verses, get_verse (BSB or KJV), is_it_in_the_bible, verse_of_the_day and reading_plan_2027. Described at ${SITE}/chatgpt-app
+- [MCP server](${HA.mcp}): Model Context Protocol endpoint with seven read-only tools: is_it_in_the_bible (checks any quote against every BSB and KJV verse), explain_passage, find_verses, get_verse (BSB or KJV), christian_calendar_2027, verse_of_the_day and reading_plan_2027. Described at ${SITE}/chatgpt-app
 - [Open data](${SITE}/data): Bible topic index, verse notes and the Bible Accuracy Set, CC BY 4.0, with DOIs on Zenodo and copies on Hugging Face.
 - [bible-verse-topics](https://github.com/azyryaev-ux/bible-verse-topics): Open-source reference parser and topic index in JavaScript and Python (MIT code, CC BY data).
 - [Key facts as JSON](${SITE}/facts.json): The facts on the About page and the comparison tables, as data.
@@ -535,3 +535,34 @@ fs.writeFileSync(fullF, kept.join('\n---\n').replace(/\s*$/, '\n') + full.map(([
   }
 }
 console.log(`agents: /about, /facts.json and ${pages.length} comparison pages written; llms.txt and llms-full.txt updated; ${add.length} URLs added to the sitemap.`);
+
+// ---------------------------------------------------------------- publisher and the ChatGPT app page (25 Dec 2026)
+{
+  const PUB = 'Kotemi LLC';
+  const edit = (slug, fn) => { const f = path.join(dist, slug + '.html'); const a = fs.readFileSync(f, 'utf8'); const b = fn(a); must(b !== a, 'publisher: no change on ' + slug); fs.writeFileSync(f, b); };
+  const sub = (t, re, to) => { must(re.test(t), 'publisher: text not found ' + re); return t.replace(re, () => to); };
+  const line = `<h2>Who publishes this site</h2>\n<p>holyalgorithm.app and the Holy Algorithm app for ChatGPT are published by ${PUB}. Contact: <a href="mailto:hello@holyalgorithm.app">hello@holyalgorithm.app</a>.</p>\n`;
+  edit('privacy', (t) => { t = sub(t, /Last updated \d+ December 2026\. This policy covers/, 'Last updated 25 December 2026. This policy covers'); return sub(t, /<h2>Contact<\/h2>/, line + '<h2>Contact</h2>'); });
+  edit('terms', (t) => { t = sub(t, /Last updated \d+ December 2026\./, 'Last updated 25 December 2026.'); return sub(t, /<h2>Changes<\/h2>/, line + '<h2>Changes</h2>'); });
+  edit('support', (t) => sub(t, /<\/div>\s*<\/main>/, `<p class="muted">holyalgorithm.app and the Holy Algorithm app for ChatGPT are published by ${PUB}.</p></div>\n</main>`));
+  edit('chatgpt-app', (t) => {
+    t = t.split('Holy Algorithm app for ChatGPT: how it works and privacy').join('Holy Algorithm for ChatGPT: check a Bible quote');
+    t = t.split('Use Holy Algorithm inside ChatGPT to find Bible verses for any situation, quote verses word for word and check whether a saying is in the Bible. It stores nothing about you.').join('Check whether a quote is really in the Bible, understand a passage in its context and find verses for any situation, inside ChatGPT. It stores nothing about you.');
+    t = sub(t, /<h1>Holy Algorithm app for ChatGPT<\/h1>/, '<h1>Holy Algorithm: Bible Check, for ChatGPT</h1>');
+    t = sub(t, /<p class="answer">[\s\S]*?<\/p>/, '<p class="answer">Holy Algorithm for ChatGPT checks whether a quote is really in the Bible. It compares the words with every verse of the Berean Standard Bible and the King James Version and shows the real wording. It also explains passages in their context, finds verses for a topic or a moment in life, and gives Christian dates for 2027.</p>');
+    t = sub(t, /<h2>What you can ask<\/h2>\s*<ul>[\s\S]*?<\/ul>/, `<h2>What you can ask</h2>
+<ul><li><strong>Check a quote:</strong> "Is 'God helps those who help themselves' in the Bible?"</li><li><strong>Understand a passage:</strong> "What does Romans 8:28 mean?" You get the verses around it, who wrote it, to whom and when, and how some well-known verses are often misread.</li><li><strong>Find verses:</strong> "Bible verses for a job interview tomorrow"</li><li><strong>Quote word for word:</strong> "Quote Psalm 23 in the King James Version"</li><li><strong>Christian dates:</strong> "When is Easter in 2027?"</li><li><strong>Read each day:</strong> "What do I read today on the 2027 Bible plan?" or "Give me a verse of the day"</li></ul>
+<h2>What a quote check can and cannot tell you</h2>
+<p>The app checks two translations. Others, such as the NIV, NLT or ESV, can word a verse differently, so "no match found" does not prove that a quote is not from the Bible. For 42 popular sayings we have looked up where they come from; see <a href="/is-it-in-the-bible">Is it in the Bible?</a></p>`);
+    t = sub(t, /The verses chosen for each situation, the short notes on why they help and the fact checks of popular sayings are written by Holy Algorithm and published openly in our <a href="\/data">open data<\/a>\. The app does not generate new interpretations\./, 'The verses chosen for each topic, the notes, the background on each Bible book and the fact checks of popular sayings come from Holy Algorithm. They were drafted with AI assistance and edited, and have not been reviewed by a theologian. ChatGPT writes its own reply around them, so check anything important against the Bible text.');
+    t = sub(t, /or a saying to check\. We do not/, 'or a quote to check. We do not');
+    t = sub(t, /<p class="muted">Last updated[\s\S]*?<\/p>/, `<p class="muted">Last updated 25 December 2026. Holy Algorithm for ChatGPT is published by ${PUB}. It is not affiliated with or endorsed by OpenAI.</p>`);
+    return t;
+  });
+  // Demo video for reviewers: a plain file, not linked and not in the sitemap.
+  const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/3fd10b5eec6d5c10860aeb2625d696149adfce65/site/media/chatgpt-demo.mp4');
+  must(r.ok, 'demo video: fetch failed ' + r.status);
+  const v = Buffer.from(await r.arrayBuffer());
+  must((await import('node:crypto')).createHash('sha1').update(v).digest('hex') === '8d9afc230710b19e0c9ad7f2dc9480cc193d21c9', 'demo video: checksum');
+  fs.writeFileSync(path.join(dist, 'chatgpt-demo.mp4'), v);
+}
