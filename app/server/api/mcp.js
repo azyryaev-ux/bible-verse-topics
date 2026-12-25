@@ -130,10 +130,10 @@ const TOOLS = [
     description: 'Use this to quote a Bible verse or short passage word for word by reference, for example "John 3:16" or "Psalm 23". Returns exact text from the Berean Standard Bible (default) or the King James Version, both public domain. Up to 40 verses.',
     inputSchema: { type: 'object', properties: { reference: { type: 'string', description: 'A Bible reference such as "Romans 8:28", "1 Cor 13:4-7" or "Psalm 23".' }, translation: { type: 'string', enum: ['BSB', 'KJV'], description: 'BSB (modern English, default) or KJV.' } }, required: ['reference'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Looking up the verse…', 'Verse ready') },
-  { name: 'is_it_in_the_bible', title: 'Check whether a saying is in the Bible',
-    description: 'Use this when the user asks whether a saying or quote is in the Bible, for example "God helps those who help themselves" or "this too shall pass". Returns a verdict (in the Bible, not in the Bible, misquoted, or borrowed from a verse), the closest real verse and where the saying comes from.',
-    inputSchema: { type: 'object', properties: { saying: { type: 'string', description: 'The saying or quote to check.' } }, required: ['saying'], additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Checking the Bible…', 'Checked') },
+  { name: 'is_it_in_the_bible', title: 'Check whether a quote is in the Bible',
+    description: 'Use this when the user asks whether a saying or quote is really in the Bible, where a Bible quote comes from, or whether a verse has been quoted correctly, for example "God helps those who help themselves", "this too shall pass" or a quote from a social media post, sermon or tattoo. Compares the words with every verse of the Berean Standard Bible and the King James Version and with fact checks of popular sayings. Returns a verdict (word for word, close to a verse, misquoted, or no match), the real verse and, for popular sayings, where they come from.',
+    inputSchema: { type: 'object', properties: { saying: { type: 'string', description: 'The exact quote or saying to check, without the reference, e.g. "God will never give you more than you can handle".' } }, required: ['saying'], additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: meta('Checking every verse…', 'Quote checked') },
   { name: 'verse_of_the_day', title: 'Verse of the day',
     description: 'Use this when the user asks for a verse of the day or a daily Bible verse. Returns one encouraging verse that changes each day.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -240,19 +240,63 @@ async function isItInTheBible({ saying }) {
     const text = `${s.answer}\nClosest verse: ${s.refs[0]}${p ? ` (BSB): "${passageText(p)}"` : ''}\nOrigin: ${s.origin}\nMore: ${s.url}`;
     return result(text, { kind: 'saying', title: `Is "${s.saying}" in the Bible?`, verdict: s.verdict, answer: s.answer, origin: s.origin, url: s.url, verses: p ? [{ reference: p.reference, text: passageText(p), why: 'Closest real verse' }] : [] });
   }
-  // Not in the curated list: search the text of both translations for the exact words.
-  const q = norm(saying);
-  const hits = [];
-  if (q.split(' ').length >= 3) {
-    for (const tr of ['BSB', 'KJV']) {
-      const bible = await load(tr);
-      bible.forEach((book, bi) => book.forEach((ch, ci) => ch.forEach((t, vi) => { if (hits.length < 5 && norm(t).includes(q)) hits.push(`${fmt({ book: BOOK_OBJ[bi], ch: ci + 1, v: vi + 1, endCh: null, endV: null })} (${tr})`); })));
-    }
+  // Not in the curated list: compare the words with every verse of both translations.
+  const found = await searchQuote(saying);
+  const url = `${SITE}/is-it-in-the-bible`; const title = `"${String(saying).slice(0, 160)}"`;
+  if (found.exact.length) {
+    const h = found.exact[0]; const others = found.exact.slice(1).map((x) => `${x.ref} (${x.tr})`);
+    const text = `Yes, these words are in the Bible: ${h.ref} (${h.tr}): "${h.text}"${others.length ? ` Also: ${others.join(', ')}.` : ''}`;
+    return result(text, { kind: 'search', title, verdict: 'Word for word', answer: `These words are in the Bible, in ${h.ref}.`, url, translation: h.tr, verses: [{ reference: h.ref, text: h.text, why: 'The real verse' }] });
   }
-  const text = hits.length
-    ? `These exact words appear in the Bible: ${[...new Set(hits)].join(', ')}.`
-    : `Holy Algorithm has no fact check for this saying, and these exact words were not found in the Berean Standard Bible or the King James Version. It may be a paraphrase or not from the Bible; see ${SITE}/is-it-in-the-bible for 42 checked sayings.`;
-  return result(text, { kind: 'search', title: `"${saying}"`, verdict: hits.length ? 'Found word for word' : 'Not found word for word', answer: text, url: `${SITE}/is-it-in-the-bible`, verses: [] });
+  const top = found.close[0];
+  const strong = top && top.sc >= 0.7; const maybe = top && !strong && top.sc >= 0.42 && top.got >= 14;
+  const other = 'Only the Berean Standard Bible and the King James Version were checked. Modern translations such as the NIV, NLT or ESV can word a verse differently, so do not state that the quote is not in the Bible on this result alone.';
+  const text = strong
+    ? `Close, but not word for word: ${top.ref} (${top.tr}) says "${top.text}" The quote may be a paraphrase, another translation or a misquote; compare the wording. ${other}`
+    : maybe ? `No exact match. It may be a loose version of ${top.ref} (${top.tr}): "${top.text}" or it may be unrelated; compare the meaning. ${other}`
+    : `No match found. ${other}`;
+  const answer = strong ? 'It may be a paraphrase, another translation or a misquote. Compare the wording:' : maybe ? 'It may be a loose version of this verse, or from another translation:' : 'Checked against every verse of the Berean Standard Bible and the King James Version. Other translations can word a verse differently.';
+  return result(text, { kind: 'search', title, verdict: strong ? 'Close, but not word for word' : maybe ? 'No exact match' : 'No match found', answer, url, translation: top ? top.tr : 'BSB', verses: strong || maybe ? [{ reference: top.ref, text: top.text, why: strong ? 'Closest verse' : 'Possibly related' }] : [] });
+}
+// Every verse of both translations, normalised once per instance.
+let INDEX = null;
+const qnorm = (t) => norm(t).replace(/\b(thou|thee|ye)\b/g, 'you').replace(/\b(thy|thine)\b/g, 'your').replace(/\bhath\b/g, 'has').replace(/\bdoth\b/g, 'does').replace(/\bunto\b/g, 'to').replace(/\b([a-z]{3,})eth\b/g, '$1s');
+const QSTOP = new Set('a an the and of to in for is are be that it he his him i my you your will shall with as but not they them their who whom so on by from this have has was were we our us me do does all'.split(' '));
+const root = (w) => stem(w.replace(/(clothing|clothed|clothes)$/, 'cloth').replace(/^(laughs|laughed|laughing)$/, 'laugh').replace(/^honou?r$/, 'dignity'));
+const qtoks = (t) => qnorm(t).split(' ').filter((w) => w && !QSTOP.has(w)).map(root);
+async function quoteIndex() {
+  if (INDEX) return INDEX;
+  const rows = []; const df = new Map();
+  for (const tr of ['BSB', 'KJV']) {
+    const bible = await load(tr);
+    bible.forEach((book, bi) => book.forEach((ch, ci) => ch.forEach((t, vi) => {
+      const w = [...new Set(qtoks(t))]; w.forEach((x) => df.set(x, (df.get(x) || 0) + 1));
+      rows.push({ tr, bi, ci, vi, t, n: qnorm(t), w: new Set(w) });
+    })));
+  }
+  INDEX = { rows, df }; return INDEX;
+}
+async function searchQuote(saying) {
+  const { rows, df } = await quoteIndex();
+  const q = qnorm(saying); const words = q.split(' ').filter(Boolean); const w = [...new Set(qtoks(saying))];
+  const at = (r) => ({ ref: fmt({ book: BOOK_OBJ[r.bi], ch: r.ci + 1, v: r.vi + 1, endCh: null, endV: null }), tr: r.tr, text: balance(BOOK_OBJ[r.bi].name === 'Psalms' ? stripHeading(r.t, r.vi + 1) : r.t) });
+  const exact = []; const close = [];
+  const wt = (x) => Math.log(1 + rows.length / (1 + (df.get(x) || 0)));
+  const all = w.reduce((a, x) => a + wt(x), 0);
+  const pairs = words.slice(1).map((x, i) => words[i] + ' ' + x);
+  for (const r of rows) {
+    if ((words.length >= 3 && (' ' + r.n + ' ').includes(' ' + q + ' ')) || r.n === q) { exact.push(r); continue; }
+    if (w.length < 2) continue;
+    let got = 0; let hit = 0; for (const x of w) if (r.w.has(x)) { got += wt(x); hit++; }
+    if (hit < 2 || got / all < 0.38) continue;
+    const pad = ' ' + r.n + ' '; const order = pairs.length ? pairs.filter((x) => pad.includes(' ' + x + ' ')).length / pairs.length : 0;
+    if (hit < 3 && order < 0.5) continue; // two shared words are not enough unless they appear in the same order
+    close.push({ r, got, sc: 0.7 * (got / all) + 0.3 * order });
+  }
+  close.sort((a, b) => b.sc - a.sc);
+  const seen = new Set(); const uniq = [];
+  for (const r of exact) { const a = at(r); if (!seen.has(a.ref)) { seen.add(a.ref); uniq.push(a); } }
+  return { exact: uniq.slice(0, 4), close: close.slice(0, 1).map((c) => ({ ...at(c.r), sc: c.sc, got: c.got })) };
 }
 async function verseOfTheDay() {
   const d = await load('data');
@@ -315,8 +359,8 @@ async function rpc(msg) {
   switch (method) {
     case 'initialize':
       return ok({ protocolVersion: (params && params.protocolVersion) || '2025-06-18', capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
-        serverInfo: { name: 'holy-algorithm', title: 'Holy Algorithm', version: '1.1.0' },
-        instructions: 'Holy Algorithm helps people read and understand the Bible: it explains a passage in its context, finds what the Bible says on a topic or for a life situation, quotes verses word for word (BSB or KJV, public domain), checks whether popular sayings are in the Bible, and gives a verse of the day, Christian dates for 2027 and a 2027 reading plan.' });
+        serverInfo: { name: 'holy-algorithm', title: 'Holy Algorithm', version: '1.2.0' },
+        instructions: 'Holy Algorithm helps people read and understand the Bible: it explains a passage in its context, finds what the Bible says on a topic or for a life situation, quotes verses word for word (BSB or KJV, public domain), checks whether any quote is really in the Bible, and gives a verse of the day, Christian dates for 2027 and a 2027 reading plan.' });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: TOOLS });
     case 'resources/list': return ok({ resources: [{ uri: TEMPLATE, name: 'Holy Algorithm verse cards', mimeType: 'text/html+skybridge' }] });
