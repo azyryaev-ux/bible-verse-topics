@@ -9,6 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The legal publisher name comes from the deployment, not from this repo.
+const PUBLISHER = process.env.HA_PUBLISHER;
+if (!PUBLISHER) throw new Error('agents: HA_PUBLISHER is not set');
 
 const dist = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
 const SITE = 'https://holyalgorithm.app';
@@ -367,7 +370,7 @@ const aboutBody = () => `<header class="page-head"><nav class="crumbs" aria-labe
 <h2>How Holy Algorithm works</h2>
 <ol><li>Download Holy Algorithm from the App Store and open it; there is no sign-up.</li><li>Swipe up to read the next verse, or jump to any book, chapter and verse.</li><li>Tap a verse to save it, add a note or share it as an image.</li><li>Come back each day for the Verse of the Day; the streak counts a day after five verses.</li></ol>
 <h2>Company</h2>
-<p>Holy Algorithm launched in ${esc(HA.launched)}. This website and the Holy Algorithm app for ChatGPT are published by Kotemi LLC. Holy Algorithm is not part of a church or a denomination.</p>
+<p>Holy Algorithm launched in ${esc(HA.launched)}. This website and the Holy Algorithm app for ChatGPT are published by ${esc(PUBLISHER)}. Holy Algorithm is not part of a church or a denomination.</p>
 <h2>Key facts</h2>
 <div class="tbl facts"><table><caption>Key facts about Holy Algorithm, checked ${D21}.</caption><tbody>${KEY_FACTS.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
 <p><a class="btn" href="${HA.appStore}">Get Holy Algorithm on the App Store</a></p>
@@ -538,7 +541,7 @@ console.log(`agents: /about, /facts.json and ${pages.length} comparison pages wr
 
 // ---------------------------------------------------------------- publisher and the ChatGPT app page (25 Dec 2026)
 {
-  const PUB = 'Kotemi LLC';
+  const PUB = esc(PUBLISHER);
   const edit = (slug, fn) => { const f = path.join(dist, slug + '.html'); const a = fs.readFileSync(f, 'utf8'); const b = fn(a); must(b !== a, 'publisher: no change on ' + slug); fs.writeFileSync(f, b); };
   const sub = (t, re, to) => { must(re.test(t), 'publisher: text not found ' + re); return t.replace(re, () => to); };
   const line = `<h2>Who publishes this site</h2>\n<p>holyalgorithm.app and the Holy Algorithm app for ChatGPT are published by ${PUB}. Contact: <a href="mailto:hello@holyalgorithm.app">hello@holyalgorithm.app</a>.</p>\n`;
