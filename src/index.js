@@ -26,9 +26,12 @@ function parseReference(input) {
     else if (verse !== null) { endChapter = chapter; endVerse = Number(m[4]); }
     else { endChapter = Number(m[4]); }
   }
-  // One-chapter books: "Jude 3" means verse 3.
+  // One-chapter books: "Jude 3" means verse 3 and "Jude 24-25" means verses 24 to 25.
   let ch = chapter, v = verse;
-  if (book.chapters === 1 && verse === null && !m[4]) { ch = 1; v = chapter; }
+  if (book.chapters === 1 && verse === null) {
+    ch = 1; v = chapter;
+    if (endChapter !== null && endVerse === null) { endVerse = endChapter; endChapter = 1; }
+  }
   if (ch < 1 || ch > book.chapters) return null;
   if (endChapter !== null && (endChapter < ch || endChapter > book.chapters)) return null;
   if (endChapter === ch && endVerse !== null && v !== null && endVerse < v) return null;

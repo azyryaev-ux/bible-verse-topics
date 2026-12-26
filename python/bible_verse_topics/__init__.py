@@ -68,8 +68,10 @@ def parse_reference(text):
             end_ch, end_v = ch, int(m.group(4))
         else:
             end_ch = int(m.group(4))
-    if book["chapters"] == 1 and v is None and not m.group(4):
+    if book["chapters"] == 1 and v is None:
         ch, v = 1, ch
+        if end_ch is not None and end_v is None:
+            end_ch, end_v = 1, end_ch
     if ch < 1 or ch > book["chapters"]:
         return None
     if end_ch is not None and (end_ch < ch or end_ch > book["chapters"]):
