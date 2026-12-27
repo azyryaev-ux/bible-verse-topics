@@ -8,6 +8,7 @@ export function parseReference(input: string): Reference | null;
 export function formatReference(ref: Reference | null, opts?: { singularPsalm?: boolean }): string | null;
 export function normalizeReference(input: string): string | null;
 export function toOsis(input: string | Reference): string | null;
+export function verseExists(input: string | Reference | null): boolean;
 export function topics(): Topic[];
 export function topic(nameOrSlug: string): Topic | null;
 export function versesFor(nameOrSlug: string): string[];

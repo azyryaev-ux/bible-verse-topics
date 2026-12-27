@@ -5,6 +5,7 @@ Parse and normalise Bible references, and look up curated Bible verses by topic.
 - Reads messy references: `jn 3v16`, `1st Cor. 13:4-7`, `Ps 23`, `Rom 8:38-9:1`, `III John 2`
 - Returns a clean form (`John 3:16`), structured fields, or an OSIS id (`John.3.16`)
 - Validates book and chapter against the 66-book Protestant canon
+- Checks that a verse really exists: `John 3:16` yes, `John 3:99` no
 - Ships the Holy Algorithm Bible Topic Index: 29 topics, 510 verse references, a short answer to "What does the Bible say about ...?" for each, and 100 plain-English verse notes
 
 Data source: [holyalgorithm.app/data](https://holyalgorithm.app/data) · DOI [10.5281/zenodo.25138091](https://doi.org/10.5281/zenodo.25138091) · also on [Hugging Face](https://huggingface.co/datasets/alexanderselavy40/holy-algorithm-bible-topics)
@@ -21,6 +22,7 @@ const bible = require('bible-verse-topics');
 bible.normalizeReference('jn 3v16');        // 'John 3:16'
 bible.normalizeReference('1st Cor. 13:4-7'); // '1 Corinthians 13:4-7'
 bible.toOsis('1 Cor 13:4-7');                // '1Cor.13.4-1Cor.13.7'
+bible.verseExists('John 3:99');              // false (John 3 has 36 verses)
 bible.parseReference('Ps 23:1');
 // { book: 'Psalms', osisBook: 'Ps', bookNumber: 19, chapter: 23, verse: 1, endChapter: null, endVerse: null }
 
@@ -42,6 +44,7 @@ import bible_verse_topics as bible
 
 bible.normalize_reference("jn 3v16")   # 'John 3:16'
 bible.to_osis("1 Cor 13:4-7")          # '1Cor.13.4-1Cor.13.7'
+bible.verse_exists("John 3:99")        # False
 bible.verses_for("anxiety")
 bible.topics_for("Eph 4:32")
 bible.topic("forgiveness")["answer"]

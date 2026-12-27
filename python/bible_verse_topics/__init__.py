@@ -4,8 +4,9 @@ import re
 from importlib.resources import files
 
 from ._books import BOOKS
+from ._verse_counts import VERSE_COUNTS
 
-__all__ = ["parse_reference", "format_reference", "normalize_reference", "to_osis",
+__all__ = ["parse_reference", "format_reference", "normalize_reference", "to_osis", "verse_exists",
            "topics", "topic", "verses_for", "topics_for", "meaning", "books", "SOURCE"]
 __version__ = "1.0.0"
 
@@ -111,6 +112,22 @@ def to_osis(text):
         return start
     end = ".".join(str(x) for x in (r["osis_book"], r["end_chapter"], r["end_verse"]) if x is not None)
     return f"{start}-{end}"
+
+
+def verse_exists(text):
+    """True if every chapter and verse a reference names exists: 'John 3:16' but not 'John 3:99'.
+
+    Takes a string or a parsed reference. Uses standard English (KJV) verse numbers.
+    """
+    r = parse_reference(text) if isinstance(text, str) else text
+    if not r:
+        return False
+    chapters = VERSE_COUNTS[r["book_number"] - 1]
+
+    def ok(chapter, verse):
+        return verse is None or 1 <= verse <= chapters[chapter - 1]
+
+    return ok(r["chapter"], r["verse"]) and (r["end_chapter"] is None or ok(r["end_chapter"], r["end_verse"]))
 
 
 _TOPICS = json.loads(files(__package__).joinpath("topics.json").read_text("utf-8"))
