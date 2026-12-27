@@ -313,7 +313,7 @@ for (const [target, label, sources] of LINKS) for (const src of sources) { if (!
 
 // AI-search freshness (14 Dec 2026): dateModified only moves when a page's main text changes. Hashes and dates
 // are kept in site/data/content-dates.json at a pinned commit; a page whose text differs gets the build date.
-const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/654edde51a7dd5b06ab97f54954b647d33894a7d/site/';
+const PIN = 'https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/d5d5fa3cee6b8d3cfe856076a66e14bd25b7f889/site/';
 const TODAY = new Date().toISOString().slice(0, 10);
 let DATES = {};
 try { const r = await fetch(PIN + 'data/content-dates.json'); if (r.ok) DATES = await r.json(); } catch {}
