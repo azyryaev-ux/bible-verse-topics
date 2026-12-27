@@ -284,7 +284,7 @@ const FOOT = `<footer class="site-footer"><div class="wrap wide">
     <div class="foot-brand"><a class="wordmark" href="/">${LOGO}<span>Holy Algorithm</span></a><p>Scripture in the feed you already scroll. One verse at a time.</p>${BADGE}</div>
     ${col('Read', [['/topics', 'All topics'], ['/random-bible-verse', 'Random Bible verse'], ['/verse-of-the-day', 'Verse of the day'], ['/bible-quiz', 'Bible quiz'], ['/verse-meanings', 'Verse meanings'], ['/devotionals', 'Devotionals'], ['/es/versiculos-de-la-biblia', 'Español']])}
     ${col('Company', [['/about', 'About'], ['/careers', 'Careers'], ['/data', 'Open data'], ['/chatgpt-app', 'Holy Algorithm for ChatGPT'], ['/support', 'Support'], ['/privacy', 'Privacy'], ['/terms', 'Terms']])}
-    ${col('Follow', [['https://pt.pinterest.com/holyalgorithm/', 'Pinterest'], ['https://www.producthunt.com/products/holy-algorithm', 'Product Hunt'], ['https://github.com/azyryaev-ux/bible-verse-topics', 'GitHub']])}
+    ${col('Follow', [['https://www.pinterest.com/holyalgorithm/', 'Pinterest'], ['https://www.producthunt.com/products/holy-algorithm', 'Product Hunt'], ['https://github.com/azyryaev-ux/bible-verse-topics', 'GitHub']])}
   </div>
   <div class="foot-legal">`;
 const MCTA = `<div class="mcta" aria-hidden="true"><strong>Holy Algorithm</strong>${BADGE.replace('<a ', '<a tabindex="-1" ')}</div>
@@ -336,14 +336,28 @@ try {
   let buf;
   if (process.env.HA_LOCAL) buf = fs.readFileSync(path.join(process.env.HA_LOCAL, 'scripts/aeo2.mjs'));
   else {
-    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/55a09b33d32949c25275ffc3efa2c61ea85c3db2/site/scripts/aeo2.mjs');
+    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/71bfba923ce7ccd2208aab4d5e4c5448570e9e09/site/scripts/aeo2.mjs');
     if (!r.ok) throw new Error('aeo2: fetch failed ' + r.status);
     buf = Buffer.from(await r.arrayBuffer());
     const h = createHash('sha1').update(buf).digest('hex');
-    if (h !== '5651e206bbd78babf700911b0a116ac6412a84a2') throw new Error('aeo2: checksum is ' + h);
+    if (h !== '7784a20f997d8c6ab3bd115f6593f9cd7ac7f39b') throw new Error('aeo2: checksum is ' + h);
   }
   fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'aeo2-impl.mjs'), buf);
   (await import('./aeo2-impl.mjs')).pre(dist);
+}
+// 2027 pages update (27 Dec 2026). Pinned and checksum-checked.
+{
+  let buf;
+  if (process.env.HA_LOCAL) buf = fs.readFileSync(path.join(process.env.HA_LOCAL, 'scripts/v2027.mjs'));
+  else {
+    const r = await fetch('https://raw.githubusercontent.com/azyryaev-ux/bible-verse-topics/71bfba923ce7ccd2208aab4d5e4c5448570e9e09/site/scripts/v2027.mjs');
+    if (!r.ok) throw new Error('v2027: fetch failed ' + r.status);
+    buf = Buffer.from(await r.arrayBuffer());
+    const h = createHash('sha1').update(buf).digest('hex');
+    if (h !== 'df053535fc2bda0cfcc2712bea18288bde252ba0') throw new Error('v2027: checksum is ' + h);
+  }
+  fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'v2027-impl.mjs'), buf);
+  (await import('./v2027-impl.mjs')).default(dist);
 }
 let dated = 0;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
@@ -403,6 +417,7 @@ for (const f of walk(dist)) {
   if (s !== before) { fs.writeFileSync(f, s); n++; }
 }
 console.log(`sameas: home page sameAs updated; audit fixes on ${n} pages (${titles} titles shortened, ${links} links added).`);
+console.log('dates: new or changed today: ' + JSON.stringify(Object.fromEntries(Object.entries(OUT).filter(([k, v]) => v[1] === TODAY && !(DATES[k] && DATES[k][0] === v[0])))));
 if (process.env.HA_DATES_OUT) fs.writeFileSync(process.env.HA_DATES_OUT, JSON.stringify(OUT, null, 0));
 console.log(`dates: ${Object.keys(DATES).length} known pages; ${dated} pages show a visible updated date; ${Object.values(OUT).filter((v) => v[1] !== TODAY).length} kept an earlier date.`);
 // Brand icon: same file as the App Store icon. Pinned; the script is checksum-checked.
