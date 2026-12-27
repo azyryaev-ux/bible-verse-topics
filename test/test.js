@@ -21,6 +21,28 @@ test('osis', () => {
   assert.equal(b.toOsis('1 Cor 13:4-7'), '1Cor.13.4-1Cor.13.7');
   assert.equal(b.toOsis('Ps 23'), 'Ps.23');
 });
+test('get_verse checks both ends of the passage before limiting the output', async () => {
+  const { rpc } = require('../app/server/api/mcp');
+  const { readFileSync } = require('node:fs');
+  const originalFetch = global.fetch;
+  // Use the checked-in translation and keep the server's checksum check.
+  global.fetch = async () => ({ ok: true, arrayBuffer: () => readFileSync(require.resolve('../app/bsb.json')) });
+  async function lookup(reference) {
+    const params = { name: 'get_verse', arguments: { reference } };
+    return (await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params })).result;
+  }
+  try {
+    for (const ref of ['John 3:0', 'John 3:16-0', 'John 3-0', 'John 3:37-4:2', 'John 3:1-22:1', 'Psalm 119:1-177']) {
+      assert.equal((await lookup(ref)).structuredContent.kind, 'invalid', ref);
+    }
+    const across = await lookup('John 3:36-4:1');
+    assert.deepEqual(across.content[0].text.match(/\[\d+:\d+\]/g), ['[3:36]', '[4:1]']);
+    const long = await lookup('Psalm 119:1-176');
+    assert.equal(long.content[0].text.match(/\[\d+:\d+\]/g).length, 40);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
 test('topics', () => {
   assert.equal(b.topics().length, 29);
   assert.equal(b.versesFor('forgiveness')[0], 'Ephesians 4:32');
