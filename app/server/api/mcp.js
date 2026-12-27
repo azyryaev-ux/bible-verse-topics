@@ -44,7 +44,10 @@ function parseRef(input) {
     else if (v !== null) { endCh = ch; endV = Number(m[4]); }
     else endCh = Number(m[4]);
   }
-  if (book.chapters === 1 && v === null && !m[4]) { v = ch; ch = 1; }
+  if (book.chapters === 1 && v === null) {
+    v = ch; ch = 1;
+    if (endCh !== null && endV === null) { endV = endCh; endCh = 1; }
+  }
   if (ch < 1 || ch > book.chapters) return null;
   return { book, ch, v, endCh, endV };
 }
