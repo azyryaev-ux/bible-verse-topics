@@ -28,7 +28,7 @@ export function pre(dist) {
 const KEEP = {
   'Bible verses': ['topics', 'bible-verses-about-anxiety', 'bible-verses-about-strength', 'bible-verses-about-hope', 'bible-verses-about-fear', 'bible-verses-about-grief', 'bible-verses-about-love', 'bible-verses-about-peace', 'bible-verses-about-faith', 'bible-verses-about-forgiveness', 'bible-verses-for-every-situation'],
   'Meanings, sayings and devotionals': ['verse-meanings', 'is-it-in-the-bible', 'is-god-helps-those-who-help-themselves-in-the-bible', 'meaning/philippians-4-13', 'meaning/jeremiah-29-11', 'devotionals'],
-  '2027': ['bible-reading-plan-2027', 'christian-calendar-2027', 'when-is-easter-2027', 'lent-2027'],
+  '2027': ['bible-verse-for-2027', 'bible-reading-plan-2027', 'christian-calendar-2027', 'when-is-easter-2027', 'lent-2027'],
   'Spanish': ['es/versiculos-de-la-biblia', 'es/versiculos-de-agradecimiento'],
 };
 
