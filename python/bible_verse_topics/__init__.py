@@ -4,6 +4,7 @@ import re
 from importlib.resources import files
 
 from ._books import BOOKS
+from ._verses import VERSES
 
 __all__ = ["parse_reference", "format_reference", "normalize_reference", "to_osis",
            "topics", "topic", "verses_for", "topics_for", "meaning", "books", "SOURCE"]
@@ -75,6 +76,11 @@ def parse_reference(text):
     if end_ch is not None and (end_ch < ch or end_ch > book["chapters"]):
         return None
     if end_ch == ch and end_v is not None and v is not None and end_v < v:
+        return None
+    verses = VERSES[book["osis"]]
+    if v is not None and not 1 <= v <= verses[ch - 1]:
+        return None
+    if end_v is not None and not 1 <= end_v <= verses[end_ch - 1]:
         return None
     return {"book": book["name"], "osis_book": book["osis"], "book_number": book["order"],
             "chapter": ch, "verse": v, "end_chapter": end_ch, "end_verse": end_v}

@@ -17,6 +17,10 @@ test('normalizeReference', () => {
 test('rejects bad input', () => {
   for (const s of ['Hezekiah 3:16', 'John 22:1', 'John 3:16-10', '', 'hello', 'Jude 2:1', null]) assert.equal(b.parseReference(s), null, String(s));
 });
+test('checks verse numbers', () => {
+  for (const s of ["John 3:99", "John 3:37", "John 3:0", "John 3:16-99", "Rom 8:38-9:99", "Rom 8:40-9:1", "Gen 1-3:25", "Jude 26", "Ps 117:3"]) assert.equal(b.parseReference(s), null, s);
+  for (const s of ["John 3:36", "Ps 119:176", "Rom 8:39-9:33", "Jude 25", "3 John 15", "Rev 12:18"]) assert.ok(b.parseReference(s), s);
+});
 test('osis', () => {
   assert.equal(b.toOsis('1 Cor 13:4-7'), '1Cor.13.4-1Cor.13.7');
   assert.equal(b.toOsis('Ps 23'), 'Ps.23');
