@@ -4,7 +4,7 @@ Parse and normalise Bible references, and look up curated Bible verses by topic.
 
 - Reads messy references: `jn 3v16`, `1st Cor. 13:4-7`, `Ps 23`, `Rom 8:38-9:1`, `III John 2`
 - Returns a clean form (`John 3:16`), structured fields, or an OSIS id (`John.3.16`)
-- Validates book and chapter against the 66-book Protestant canon
+- Validates book, chapter and verse against the 66-book Protestant canon
 - Ships the Holy Algorithm Bible Topic Index: 29 topics, 510 verse references, a short answer to "What does the Bible say about ...?" for each, and 100 plain-English verse notes
 
 Data source: [holyalgorithm.app/data](https://holyalgorithm.app/data) · DOI [10.5281/zenodo.25138091](https://doi.org/10.5281/zenodo.25138091) · also on [Hugging Face](https://huggingface.co/datasets/alexanderselavy40/holy-algorithm-bible-topics)

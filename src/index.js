@@ -1,6 +1,7 @@
 'use strict';
 
 const { BOOKS, findBook } = require('./books');
+const { VERSES } = require('./verses');
 const TOPICS = require('../data/topics.json');
 const MEANINGS = require('../data/meanings.json');
 
@@ -32,6 +33,9 @@ function parseReference(input) {
   if (ch < 1 || ch > book.chapters) return null;
   if (endChapter !== null && (endChapter < ch || endChapter > book.chapters)) return null;
   if (endChapter === ch && endVerse !== null && v !== null && endVerse < v) return null;
+  const verses = VERSES[book.osis];
+  if (v !== null && (v < 1 || v > verses[ch - 1])) return null;
+  if (endVerse !== null && (endVerse < 1 || endVerse > verses[endChapter - 1])) return null;
   return {
     book: book.name,
     osisBook: book.osis,
