@@ -94,6 +94,33 @@ test('painful searches get comforting verses, not word matches', () => {
   const plain = s.search('my son died', { care: false }); assert.equal(plain.mode, 'search'); assert.equal(plain.care, 'loss');
   for (const q of ['infants', 'children']) assert.ok(!refs(s.search(q, { meaningLimit: 500 }).meaning).includes('Psalm 137:9'));
 });
+test('care searches written without seeing the rules', () => {
+  for (const [kind, list] of Object.entries(require('./care-queries.json'))) for (const q of list) assert.equal(s.search(q).care || 'none', kind, q);
+});
+test('care does not depend on how a contraction is typed, or on who is speaking', () => {
+  for (const q of ["i wish i'd never been born", 'i wish i’d never been born', 'i wish id never been born', 'i wish i had never been born', "I wish I'd died", 'my husband wants to end his life', 'she tried to end her life', "my daughter doesn't want to live", 'please god kill me', 'is it a sin to kill yourself', 'lost the will to live', 'i want to give up on life', 'took too many pills', "i'd rather be dead"]) assert.equal(s.search(q).care, 'crisis', q);
+  for (const q of ['her husband beats her', 'my husband pushed me', 'i was hit by my husband']) assert.equal(s.search(q).care, 'abuse', q);
+  for (const q of ['her baby died', 'my sister lost her baby']) assert.equal(s.search(q).care, 'loss', q);
+  for (const q of ['grief hits me', 'this verse hits me', 'god hits me with truth', 'my back hurts me', 'it hurts me when people lie', 'he beat me at chess', 'rape of tamar', 'abuse grace', 'I dont want to live in fear', 'I dont want to live a lie', "I don't want to live without god", 'i need to die to my old self', 'why did judas kill himself', 'my kids are dead tired', 'my daughter is dying her hair', 'my son just killed a spider', 'my children are dead in sin', 'is ivf a sin']) assert.equal(s.search(q).care, null, q);
+});
+test('words around a reference do not hide it, and only impossible verses are refused', () => {
+  for (const [q, want] of [['John 3:16, for God so loved the world', 'John 3:16'], ['john 3:16 and love', 'John 3:16'], ['john 3:16.', 'John 3:16'], ['“John 3:16”', 'John 3:16'], ['john 3:16ff', 'John 3:16'], ['john 3:16 rsv', 'John 3:16'], ['john 3:16 - niv', 'John 3:16'], ['ESV john 3:16', 'John 3:16'], ['romans 8:28 meaning', 'Romans 8:28'], ['what does the bible say about john 3:16', 'John 3:16']]) assert.equal(refs(s.search(q).text).join('|'), want, q);
+  for (const [q, total] of [['psalm 23 and 24', 16], ['psalm 23, 24', 16], ['matthew 5, 6, 7', 111], ['romans 8 and no condemnation', 39], ['galatians', 24]]) { const r = s.search(q); assert.equal(r.mode, 'reference', q); assert.equal(r.textTotal, total, q); }
+  for (const q of ['John 3:16, John 3:99', 'psalm 23 and 151', 'John 3:99']) assert.equal(s.search(q).mode, 'noreference', q);
+  for (const q of [';', ',', 'john', 'ruth']) assert.equal(s.search(q).mode, 'search', q);
+});
+test('reasons are true of the translation shown', () => {
+  const text = (x) => ` ${(x.translation === 'KJV' ? x.kjv : x.bsb).toLowerCase().replace(/['’‘]/g, '').replace(/[^a-z0-9]+/g, ' ')} `;
+  for (const q of ['thou shalt not steal', 'honour thy father', 'love your enemies', 'thy will be done', 'our saviour']) for (const x of s.search(q, { limit: 30 }).text) if (/exact words/.test(x.reason)) { assert.ok(text(x).includes(` ${q} `), `${q}: ${x.reference}`); assert.equal(/in the KJV$/.test(x.reason), x.translation === 'KJV'); }
+  assert.equal(s.search('thou shalt not steal').text[0].translation, 'KJV');
+  for (const [q, shows] of [['boss', /master|ruler|lord|boss/], ['debt', /debt|ow(e|ing)|len[dt]|borrow|loan|pledge/]]) for (const x of s.search(q, { limit: 40 }).text) if (/similar word/.test(x.reason)) assert.match(text(x), shows, `${q}: ${x.reference}`);
+  const r = s.search('jesus wept tiktok vaping dementia blockchain'); assert.equal(r.missing.length, 4); assert.ok(r.text.every((x) => x.grade !== 'closest'));
+  assert.ok(!refs(s.search('eye', { meaningLimit: 500 }).meaning).includes('Ephesians 6:6'));
+});
+test('very long input is cut short', () => {
+  const t = performance.now(); for (const q of [`john${' '.repeat(50000)}x`, '(((( '.repeat(10000), 'i wish i '.repeat(6000), 'my baby '.repeat(8000)]) s.search(q);
+  assert.ok(performance.now() - t < 2000);
+});
 test('forms of a word agree, and look-alikes stay apart', () => {
   for (const [a, b] of [['feed', 'fed'], ['feed', 'feeding'], ['feed', 'feeds'], ['seed', 'seeds'], ['need', 'needs'], ['king', 'kings'], ['deed', 'deeds'], ['sing', 'sings'], ['bring', 'brings'], ['proceed', 'proceeds'], ['do', 'doing']]) assert.equal(s.search(a).textTotal, s.search(b).textTotal, b);
   assert.ok(s.search('shed').textTotal < 100); assert.ok(s.search('doe').textTotal < 20); assert.ok(!refs(s.search('bored').text).includes('Genesis 36:4'));

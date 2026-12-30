@@ -3,16 +3,18 @@
 //   text     verses whose English matches, graded "closest", "strong" or "likely"
 //   meaning  verses whose English does NOT show the searched word, found only because they use the same
 //            Hebrew or Greek word (Strong's concordance)
-// No dependencies. Runs in Node and in the browser; the caller supplies the data (see search/load.js).
+// No packages needed. Runs in Node and in the browser; the caller supplies the data (see search/load.js).
+
+const { findCare } = require('./care');
 
 const STOP = new Set(('a an the of for to in on at by as my me i am im is are be been being was were about with and or but if so then than that this these those it its '
   + 'our us we you your he him his she her they them their do does did done how what when where which why who whom can could will would shall should may might must '
   + 'have has had having get got getting need want please feel feeling feels felt really very just some any all also too there here from into up out '
   + 'go going bible verse verses scripture say says tell show find dont cant wont not no im ive id now today tonight tomorrow ever over again '
-  + 'isnt arent wasnt werent doesnt didnt hasnt havent hadnt wouldnt couldnt shouldnt aint thats whats hes shes theyre youre weve theyve youve theres lets').split(' '));
+  + 'isnt arent wasnt werent doesnt didnt hasnt havent hadnt wouldnt couldnt shouldnt aint thats whats hes shes theyre youre weve theyve youve theres lets whos hows wheres whens whys itll').split(' '));
 // Older English, mapped word by word so a phrase matches either translation.
 const plainMap = (o) => Object.assign(Object.create(null), o); // so "constructor" is just a word
-const OLD = plainMap({ thou: 'you', thee: 'you', ye: 'you', thy: 'your', thine: 'your', hath: 'has', doth: 'does', unto: 'to', shalt: 'shall', art: 'are', hast: 'have', saith: 'says', });
+const OLD = plainMap({ thou: 'you', thee: 'you', ye: 'you', thy: 'your', thine: 'your', hath: 'has', doth: 'does', unto: 'to', shalt: 'shall', art: 'are', hast: 'have', saith: 'says', whos: 'who', whats: 'what', thats: 'that', wheres: 'where', hows: 'how', });
 const IRREGULAR = plainMap({ wept: 'weep', gave: 'give', given: 'give', forgave: 'forgive', forgiven: 'forgive', fell: 'fall', fallen: 'fall', chose: 'choose', chosen: 'choose', spoke: 'speak', spoken: 'speak', spake: 'speak', knew: 'know', known: 'know', slept: 'sleep', died: 'die', dying: 'die', dies: 'die', dead: 'die', lying: 'lie', lies: 'lie', lied: 'lie', thought: 'think', taught: 'teach', brought: 'bring', sought: 'seek', found: 'find', lost: 'lose', losing: 'lose', sang: 'sing', sung: 'sing', broke: 'break', broken: 'break', brake: 'break', sent: 'send', led: 'lead', ran: 'run', sold: 'sell', forgot: 'forget', forgotten: 'forget', forgat: 'forget', wrote: 'write', written: 'write', writing: 'write', built: 'build', stole: 'steal', stolen: 'steal', made: 'make', making: 'make', went: 'go', gone: 'go', came: 'come', coming: 'come', saw: 'see', seen: 'see', heard: 'hear', kept: 'keep', held: 'hold', stood: 'stand', understood: 'understand', sat: 'sit', ate: 'eat', eaten: 'eat', drank: 'drink', drunk: 'drink', began: 'begin', begun: 'begin', rose: 'rise', risen: 'rise', rising: 'rise', arose: 'arise', arisen: 'arise', drove: 'drive', driven: 'drive', rode: 'ride', ridden: 'ride', bore: 'bear', borne: 'bear', wore: 'wear', worn: 'wear', tore: 'tear', torn: 'tear', swore: 'swear', sworn: 'swear', sware: 'swear', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', forsook: 'forsake', forsaken: 'forsake', bound: 'bind', fought: 'fight', bought: 'buy', caught: 'catch', fed: 'feed', fled: 'flee', felt: 'feel', left: 'leave', met: 'meet', paid: 'pay', laid: 'lay', said: 'say', told: 'tell', slew: 'slay', slain: 'slay', smote: 'smite', smitten: 'smite', struck: 'strike', stricken: 'strike', grew: 'grow', grown: 'grow', threw: 'throw', thrown: 'throw', blew: 'blow', blown: 'blow', drew: 'draw', drawn: 'draw', flew: 'fly', flown: 'fly', swam: 'swim', hid: 'hide', hidden: 'hide', bit: 'bite', bitten: 'bite', dwelt: 'dwell', knelt: 'kneel', lent: 'lend', spent: 'spend', bent: 'bend', won: 'win', shone: 'shine', shot: 'shoot', sank: 'sink', sunk: 'sink', sprang: 'spring', sprung: 'spring', rang: 'ring', rung: 'ring', swollen: 'swell', wove: 'weave', woven: 'weave', woke: 'wake', awoke: 'awake', became: 'become', overcame: 'overcome', blest: 'bless', clung: 'cling', dug: 'dig', hung: 'hang', crept: 'creep', swept: 'sweep', begat: 'beget', begotten: 'beget', bade: 'bid', bidden: 'bid', trod: 'tread', trodden: 'tread', dealt: 'deal', meant: 'mean', men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth', oxen: 'ox', wives: 'wife', lives: 'life', knives: 'knife', thieves: 'thief', wolves: 'wolf', calves: 'calf', halves: 'half', leaves: 'leaf', loaves: 'loaf', sheaves: 'sheaf', brethren: 'brother', mice: 'mouse', geese: 'goose', using: 'use', clad: 'clothe', peoples: 'people', withheld: 'withhold', upheld: 'uphold', beheld: 'behold', withdrew: 'withdraw', withdrawn: 'withdraw', foretold: 'foretell', overthrew: 'overthrow', overthrown: 'overthrow', hewn: 'hew', sown: 'sow', sewn: 'sew', shorn: 'shear', spun: 'spin', stank: 'stink', stunk: 'stink', strove: 'strive', striven: 'strive', hooves: 'hoof', older: 'old', oldest: 'old', withstood: 'withstand', partook: 'partake', undertook: 'undertake', foresaw: 'foresee', foreseen: 'foresee', misled: 'mislead', sawed: 'saw', sawn: 'saw', tied: 'tie', ties: 'tie', tying: 'tie', does: 'do', doing: 'do', done: 'do', doeth: 'do', doest: 'do', doer: 'do', doers: 'do' });
 // Words that look like a longer form of another word but aren't.
 const WHOLE = new Set(('evening morning earring nothing something anything everything during being offspring herring darling witness harness business likeness wilderness '
@@ -23,7 +25,7 @@ const clean = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u030
   .replace(/['’‘]/g, '').replace(/(\d),(?=\d{3})/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim();
 // British spellings, in every form: "honour", "honourable", "counsellors".
 const american = (w) => (w.includes('our') ? w.replace(/^((?:dis|un)?(?:neighb|fav|hon|lab|endeav|sav|savi|behavi|col|hum|rum|arm|vap|clam|val|splend|harb|tum|od|vig))our/, '$1or') : w).replace(/^counsello/, 'counselo').replace(/^judgement/, 'judgment');
-const words = (s) => clean(String(s == null ? '' : s).replace(/(\w)['’‘]ll\b/gi, '$1 will')).split(' ').filter(Boolean).map((w) => OLD[w] || american(w));
+const words = (s) => clean(String(s == null ? '' : s).replace(/(\w)['’‘]ll\b/gi, '$1 will').replace(/(\w)['’‘]d\b/gi, '$1 would')).split(' ').filter(Boolean).map((w) => OLD[w] || american(w));
 
 // Reduces a word to its base form, but only to a base that is itself a known word, so "hades" never becomes "had".
 function rooter(known) {
@@ -65,37 +67,13 @@ function distance(a, b, max) {
   return p[b.length];
 }
 
-// Searches where a list of word matches could hurt someone. They get a few comforting verses instead, and the page
-// offers an ordinary search as well. Patterns see lower-case text without apostrophes. "crisis" and "abuse" also show
-// where to get help, so those are broad on purpose.
-const any = (...list) => new RegExp(`\\b(?:${list.join('|')})\\b`);
-const ME = '(?:i|im|id|ive|ill|just)(?: \\w+){0,3}';
-const GO_ON = 'go on(?! (?:holidays?|vacation|trips?|mission|(?:a|the|my|this|our) (?:trip|date|diet|cruise|holiday|mission|retreat|vacation)|without (?:jesus|god|christ|the lord|him)))';
-const LIVING = 'living(?! (?:alone|here|in sin|with (?:my|our|his|her|him|them|people|room\\w*|parents)|in (?:(?:a|an|my|this|the) )?(?:\\w+ )?(?:house|home|flat|city|town|apartment|country)))';
-const CHILD = '(?:grand|step)?(?:baby|babies|son|daughter|child|children|kid|kids|newborn|infant|twins?|toddler|boy|girl)';
-const CHILDREN = '(?:grand|step)?(?:sons|daughters|boys|girls|infants|newborns|toddlers)'; // "my sons dog" is not a child, so these need a stricter pattern
-const CARE = [
-  // Someone else's suicide: sympathy, and a helpline too.
-  { kind: 'bereaved', test: any('(?:my|our) (?:\\w+ ){1,4}?(?:(?:committed|died (?:by|from|of)) suicide|(?:took|taken|ended) (?:his|her|their) (?:own )?li(?:fe|ves)|(?:killed|hanged|hung|shot) (?:himself|herself|themselves|themself))', '(?:lost|losing) (?:\\w+ ){1,4}to suicide'),
-    refs: ['Psalm 34:18', 'Matthew 5:4', '2 Corinthians 1:3-4', 'Psalm 147:3', 'Romans 8:38-39', 'Revelation 21:4'] },
-  { kind: 'crisis', test: any('suicid\\w*', 'unalive', '(?<!\\d |many |few |of )kms', 'self ?harm\\w*', '(?:kill|hang|hurt|cut|harm|shoot|drown|starv)(?:t?ing|e)? my ?self', '(?:end|ending|ended|take|taking|took) my (?:own )?life(?! and let)', '(?:end|ending) it all', '(?:slit|slitting|cut|cutting|slash\\w*) my (?:own )?wrists?', 'slit(?:ting)? my', '(?:kill|hang|shoot|hurt|harm|cut)(?:t?ing)? (?:himself|herself|themselves|themself)', 'wants to die(?! for| to)', 'sleep and (?:never|not) wake(?: up)?', 'wish i (?:wasnt|werent|was not|were not) (?:alive|here|born)', '(?:world|everyone|everybody|family|they|people|kids|children)(?: \\w+){0,3} better (?:off )?without me',
-    `${ME} (?:want|wanna|wanting|wish|ready|better|rather|should|deserve|feel like|need|going)(?: to| i was| i were| off| be| just){0,3} (?:die|dead|dying)(?! for| to (?:self|sin))`, '(?:want|wanna|wanting) (?:to |2 )?(?:die|be dead)(?! for| to (?:self|sin|my))(?<!not want to die)(?<!t want to die)',
-    '(?:wish|wishing) i (?:was|were|had|had never|was never|were never)(?: \\w+)? (?:dead|died|born(?! again))', 'wish i (?:could|would|might)(?: just)? die(?! for| to)', '(?:dont|do not|no longer|cant|cannot|not) (?:want|wanna|wish|go on|bear)(?: to)? ?(?:live|living|be alive|be here|exist|wake up(?! early| at| for)|' + GO_ON + ')', 'i (?:cant|cannot) ' + GO_ON, '(?:cant|cannot) live (?:any ?more|any longer|like this)',
-    'no (?:reason|point|will)(?: \\w+)? (?:to live|to go on|in living|living)', '(?:life|living) (?:isnt|is not|not)(?: \\w+)? worth(?: living| it)?', 'not worth living', 'nothing (?:left )?to live for', '(?:dont|do not) deserve to (?:live|be alive)', 'let me die', 'never wake up(?! early| late| at| on| for)', '(?:want|wish) (?:my )?life to (?:end|be over)', 'better off (?:dead|without me)', 'better for me to die', 'tired of (?:being alive|life|' + LIVING + ')', 'hate (?:my life|being alive|' + LIVING + ')',
-    'why am i (?:still )?alive', '(?:miss|care|care about|notice) (?:me )?if i (?:died|was dead|were dead|was gone)', 'jump off a (?:bridge|building|cliff|roof)', 'overdos(?:e|ed|ing)'),
-  refs: ['Psalm 34:18', 'Psalm 42:11', 'Isaiah 41:10', 'Matthew 11:28', 'Psalm 40:1-2', 'Lamentations 3:22-23', 'Romans 8:38-39'] },
-  { kind: 'abuse', test: any('rap(?:ed?|es|ing|ist)', '(?:has|have|had|keeps|kept) (?:\\w+ )?(?:beaten|beating|hitting|hurting) me', 'beaten by my', 'threat\\w* to (?:kill|hurt|beat|harm) me', '(?:husband|wife|partner|boyfriend|girlfriend|dad|father|stepdad|stepfather|mum|mom|mother|ex) (?:is|gets|was|has been) (?:\\w+ )?violent', 'molest\\w*', '(?:sexual\\w*|domestic\\w*|physical\\w*|emotional\\w*|verbal\\w*|mental\\w*|financial\\w*|spiritual\\w*|child) (?:abus\\w*|assault\\w*|harass\\w*|violence)', '(?<!drug |alcohol |substance |self )abuse(?! of)', 'is (?:\\w+ )?abusive', 'forc(?:es|ed|ing) me to (?:have sex|sleep with)', '(?:afraid|scared|frightened|terrified) of my (?:husband|wife|partner|boyfriend|girlfriend|dad|father|stepdad|stepfather|mum|mom|mother)(?! in heaven)', '(?:been|being|was|am|im) (?:\\w+ )?(?:abused|assaulted)', '(?:i was|i am|im|ive been|i have been|i keep getting) (?:\\w+ )?beaten(?! with rods)', 'abus(?:es|ed|ive to|ing) me', '(?:hits|hit|beats|beat|hurts|chokes|choked|strangled|strangles|kicks|kicked|punches|punched|slaps|slapped|threatens) me', 'abusive (?:\\w+ )?(?:husband|wife|partner|boyfriend|girlfriend|father|mother|dad|mum|mom|parents?|relationship|marriage|home)', 'incest'),
-  refs: ['Psalm 9:9', 'Psalm 34:18', 'Psalm 10:17-18', 'Psalm 72:14', 'Psalm 11:5', 'Psalm 147:3', 'Isaiah 41:10'] },
-  { kind: 'loss', test: any('(?:my|our) (?:\\w+ ){0,3}' + CHILD + '(?: \\w+){0,2} (?:died(?! for)|dead|die(?! for| to)|dying(?! to)|passed away|killed|murdered|drowned|stillborn)', '(?:baby|child|infant|pregnancy) loss', '(?:cot|crib|infant) death', '(?:lost|losing|lose|buried|burying) (?:my|our|a|the) (?:\\w+ ){0,2}(?!baby (?:weight|fat|teeth|tooth))(?:' + CHILD + '|pregnancy)(?! (?:in|at) (?:a|the) (?:shop|store|supermarket|mall|park|crowd|airport|market))', '(?:my|our) (?:\\w+ ){0,2}' + CHILDREN + '(?: (?:have|had|has|both|all|just|were|are|recently|suddenly)){0,3} (?:died(?! for)|dead|dying(?! to)|passed|killed|murdered|drowned)', '(?:my|our) (?:\\w+ ){0,2}' + CHILD + ' (?:has |just |recently |suddenly ){0,2}passed(?: on| suddenly| last| yesterday|$)', '(?:lost|buried) (?:my|our|both my|both our) (?:\\w+ ){0,2}' + CHILDREN + '(?= (?:to|in|last|when|this|during)|$)', 'stillb(?:orn|irth)', 'miscarr\\w*', '(?:death|loss) of (?:my|our|a) (?:\\w+ )?(?:baby|son|daughter|child)'),
-  refs: ['Psalm 34:18', 'Matthew 5:4', '2 Corinthians 1:3-4', 'Isaiah 40:11', 'Matthew 19:14', 'Psalm 147:3', 'Revelation 21:4'] },
-  { kind: 'infertility', test: any('infertil\\w*', '(?:cant|cannot|unable to|not able to|(?:i|we|ill|well|may|might|will|could) never) (?:i |we |she )?(?:have|get|conceive|bear)(?: a| any| our own| my own)? ?(?:children|child|kids|babies|baby|pregnant)?(?<=children|child|kids|babies|baby|pregnant|conceive)', '(?:struggling|struggled|struggle|unable|failing|failed) (?:\\w+ )?to conceive', 'never be a (?:mum|mom|mother|dad|father|parent)', 'trying (?:to conceive|to get pregnant|to have (?:a |another )?(?:baby|babies|child|children|kids)|for (?:a|another) (?:baby|child))', 'ivf'),
-  refs: ['Psalm 34:18', '1 Samuel 1:10', 'Psalm 62:8', 'Psalm 56:8', 'Romans 12:12', 'Isaiah 41:10'] },
-];
 // Violent verses about children, never offered as a "similar meaning".
 const NOT_OFFERED = ['Psalm 137:9', 'Isaiah 13:16', 'Hosea 13:16', '2 Kings 8:12', 'Nahum 3:10'];
 
-// Book names that open the book although the Bible also uses them as words.
-const BOOKS = new Set(['romans', 'hebrews', 'psalms', 'matthew', 'luke', 'song of songs', 'song of solomon']);
+// A book name alone opens the book, except these, which people also search for as a person or a word.
+const NOT_BOOKS = new Set('job mark john ruth numbers judges james jude daniel esther joshua jonah ezra nehemiah'.split(' '));
+const VERSIONS = '(?:kjv|nkjv|niv|nivuk|esv|nlt|nasb|bsb|csb|nrsv|rsv|asv|web|net|amp|msg|gnt|cev|ncv|tlb)';
+const MAX_LENGTH = 500; // characters read from a search; the rest is ignored
 
 function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = [], situations = [], synonyms = { words: {}, phrases: {}, close: [], common: '' }, parseReference }) {
   // ---- verses ----
@@ -228,7 +206,7 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
   }
 
   function plan(text) {
-    const raw = words(String(text || '').slice(0, 500)); const joined = ` ${raw.join(' ')} `;
+    const raw = words(text); const joined = ` ${raw.join(' ')} `;
     const extra = [];
     for (const [p, v] of Object.entries(synonyms.phrases)) if (joined.includes(` ${p} `)) extra.push(...v.split(' '));
     const corrected = []; const missing = []; const seen = new Set(); const terms = [];
@@ -247,7 +225,7 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
   }
 
   function search(text, { limit = 10, meaningLimit = 10, useCurated = true, care = true } = {}) {
-    const query = String(text || '').trim();
+    const query = String(text || '').slice(0, 2 * MAX_LENGTH).trim().slice(0, MAX_LENGTH);
     const empty = { query, mode: 'search', text: [], textTotal: 0, meaning: [], meaningTotal: 0, topic: null, corrected: [], missing: [], care: null };
     if (!query) return { ...empty, mode: 'empty' };
 
@@ -261,12 +239,14 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
         text: docs.slice(0, limit).map((d) => { const i = keys.find((k) => renderedAs(k, d)) ?? keys[0]; return { ...verse(d), grade: 'closest', reason: `${wordInfo(i).sound}, here “${renderedAs(i, d)}”` }; }) };
     }
     // "psalm 23 verse 4" and "john chapter 3" are references too; so is "John 3:16, 17".
-    const asRef = query.replace(/^(?:please )?(?:read|open|show me|show|find|look up|go to|explain|what (?:does|is)) /i, '').replace(/\s*\?+$/, '').replace(/ (?:say|mean|about)$/i, '').replace(/[\s,(]+(?:kjv|nkjv|niv|esv|nlt|nasb|bsb|csb|nrsv|asv|web|amp|msg)\)?$/i, '')
+    const asRef = query.replace(/^["'“”‘’(\s]+|["'“”‘’\s.!?]+$/g, '').replace(new RegExp(`^${VERSIONS} (?=.*\\d)`, 'i'), '')
+      .replace(/^what does the bible say (?:about|in) (?=.*\d)/i, '').replace(/^(?:please )?(?:read|open|show me|show|find|look up|go to|explain|what (?:does|is)) /i, '')
+      .replace(/ (?:please|say|mean|about)$/i, '').replace(/(\d) (?:meaning|explained|explanation|commentary|study)$/i, '$1').replace(new RegExp(`[\\s,(–—-]+${VERSIONS}(?: (?:version|bible))?\\)?$`, 'i'), '').replace(/(:\d+)ff?$/i, '$1')
       .replace(/^(i{1,3}) (?=(?:sam|kings|kgs|chr|cor|thes|tim|pet|john|jn))/i, (m, n) => `${n.length} `).replace(/\bchapter\b/i, ' ').replace(/[,\s]+(?:verses?|vv?\.)\s*(?=\d)/i, ':').replace(/(:\s*\d+) (?:to|through) (?=\d)/i, '$1-').replace(/\s+/g, ' ');
-    // Several references, or several verses of one chapter: "John 3:16, Romans 8:28", "John 3:16-18, 20", "John 3:16; 17".
+    // Several references, or several verses of one chapter: "John 3:16, Romans 8:28", "John 3:16-18, 20", "John 3:16; 17", "Psalm 23 and 24".
     let chapter = '';
     const parts = asRef.split(/\s*;\s*|\s*(?:,|&|\band\b)\s*(?=(?:[1-3]\s*)?[a-z]|\d+(?:\s*[-–—]\s*\d+)?\s*(?:$|[,;&]|and\b))/i).filter(Boolean).map((p) => {
-      const own = /^(.*[a-z].*\d+\s*[:.]\s*)\d+/i.exec(p); if (own) chapter = own[1];
+      const own = /^(.*[a-z].*\d+\s*[:.]\s*)\d+/i.exec(p) || /^((?:[1-3]\s*)?[a-z][a-z.\s]*)\d+(?:\s*[-–—]\s*\d+)?$/i.exec(p); if (own) chapter = own[1];
       return chapter && /^\d+(?:\s*[-–—]\s*\d+)?$/.test(p) ? chapter + p : p;
     });
     // A bare book name opens its first chapter, unless it is also an ordinary word, such as Job or Mark.
@@ -275,18 +255,22 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
     const exact = bookNames.find((x) => clean(x.name) === title);
     const book = exact || (title.length >= 6 && !real.has(title) && !vocabulary.has(title) && !title.includes(' ') ? bookNames.find((x) => x.name.length >= 6 && near(x)) : null);
     if (book && !exact) empty.corrected = [{ from: title, to: book.name }];
-    if (book && (/^\d/.test(title) || /book of /i.test(query) || BOOKS.has(title) || !vocabulary.has(title))) parts.splice(0, parts.length, `${book.name} 1`);
-    if (parts.every((p) => readRef(p))) {
-      const docs = [...new Set(parts.flatMap(docsOf))];
+    if (book && (/^\d/.test(title) || /book of /i.test(query) || !NOT_BOOKS.has(title))) parts.splice(0, parts.length, `${book.name} 1`);
+    // A part that names a book and a number that doesn't exist, such as John 3:99, is reported. Other words around a good
+    // reference are ignored: "John 3:16, for God so loved the world".
+    const shape = /^\s*((?:[1-3]\s*)?[a-z][a-z.\s]*?)\s*\d+(?:\s*[:.v]\s*\d+)?(?:\s*[-–—]\s*\d+(?:\s*[:.]\s*\d+)?)?\s*$/i;
+    const good = parts.filter((p) => readRef(p));
+    const bad = parts.some((p) => { const m = !readRef(p) && shape.exec(p); return m && parseReference(`${m[1]} 1`); });
+    if (bad && (good.length || shape.test(parts[0]))) return { ...empty, mode: 'noreference' };
+    if (good.length && (good.length === parts.length || (readRef(parts[0]) && /\d/.test(parts[0])))) {
+      const docs = [...new Set(good.flatMap(docsOf))];
       return { ...empty, mode: 'reference', textTotal: docs.length, text: docs.slice(0, Math.max(limit, 40)).map((d) => ({ ...verse(d), grade: 'closest', reason: 'The passage you asked for' })) };
     }
-    const shape = /^\s*((?:[1-3]\s*)?[a-z][a-z.\s]*?)\s*\d+(?:\s*[:.v]\s*\d+)?(?:\s*[-–—]\s*\d+(?:\s*[:.]\s*\d+)?)?\s*$/i.exec(parts[0]);
-    if (shape && parseReference(`${shape[1]} 1`)) return { ...empty, mode: 'noreference' };
 
     const q = plan(query);
     // Checked again after spelling is corrected, so "sucide" is understood.
     const plain = clean(query); const mended = q.corrected.reduce((t, [from, to]) => t.replace(from, to), plain);
-    let need = CARE.find((c) => c.test.test(plain) || c.test.test(mended));
+    let need = findCare(plain) || (mended === plain ? null : findCare(mended));
     // Someone quoting a verse wants that verse. "It is better for me to die" is Jonah, but still shows where to get help.
     // Short quotations about anything else count as the visitor's own words: "My daughter has just died" is also Matthew 9:18.
     const quoted = need && q.raw.length >= (need.kind === 'crisis' ? 5 : 8) && index.some((x) => x.flat.some((v) => v.includes(q.joined)));
@@ -340,7 +324,9 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
       const cover = q.terms.reduce((n, x, i) => n + (h.own.has(i) ? x.idf : h.like.has(i) ? 0.5 * x.idf : 0), 0) / total;
       // Judge each translation by itself, so the reason is true of the wording on screen. The BSB wins a tie.
       const by = index.map((y) => q.terms.filter((x, i) => h.own.has(i) && (cacheSet(x.t), y.sets.get(x.t).has(d)))); const share = by.map((l) => l.reduce((n, x) => n + x.idf, 0) / total);
-      const inKjv = h.phrase ? !index[0].flat[d].includes(q.joined) : share[1] > share[0] || !bsb[at[d][0]][at[d][1]][at[d][2]];
+      const similar = index.map((y) => q.terms.filter((x) => x.like.some((l) => (cacheSet(l), y.sets.get(l).has(d)))).length + q.extra.filter((l) => (cacheSet(l), y.sets.get(l).has(d))).length);
+      const [b, c, v] = at[d]; const exact = [bsb, kjv].map((x) => h.phrase && ` ${clean(x[b][c][v])} `.includes(` ${typed} `));
+      const inKjv = !bsb[b][c][v] || (h.phrase ? (exact[0] || exact[1] ? !exact[0] : !index[0].flat[d].includes(q.joined)) : share[1] > share[0] || (share[1] === share[0] && similar[1] > 0 && !similar[0]));
       const ownCover = share[inKjv ? 1 : 0];
       let s = h.s * (0.35 + 0.65 * cover) + (h.curated ? h.curated.b * (5 + 0.9 * top) : 0) + (popular.has(d) ? 0.6 : 0);
       if (h.phrase) s += 6 + top + (h.first ? 3 : 0);
@@ -348,15 +334,15 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
       let grade = null; let reason = '';
       const used = by[inKjv ? 1 : 0].map((x) => x.word);
       const said = (w) => index[inKjv ? 1 : 0].flat[d].includes(` ${w} `); const quote = (list) => list.map((w) => `${said(w) ? '' : 'a form of '}“${w}”`).join(', ');
-      if (h.phrase) { grade = 'closest'; reason = [bsb, kjv].some((x) => ` ${clean(x[at[d][0]][at[d][1]][at[d][2]])} `.includes(` ${typed} `)) ? 'Contains your exact words' : 'Contains your phrase in slightly different words'; }
-      else if (ownCover >= 0.85) { grade = 'closest'; reason = q.terms.length > 1 ? 'Contains nearly all your words' : `Contains ${quote(used.slice(0, 1))}`; }
+      if (h.phrase) { grade = 'closest'; reason = exact[0] || exact[1] ? 'Contains your exact words' : 'Contains your phrase in slightly different words'; }
+      else if (ownCover >= 0.85) { grade = 'closest'; reason = used.length > 5 ? 'Contains most of your main words' : `Contains ${quote(used)}`; }
       else if (h.curated && h.curated.b >= 0.45) { grade = 'strong'; reason = `Chosen for ${h.curated.name.toLowerCase()}`; }
       else if (ownCover >= 0.5 && used.length > 1) { grade = 'strong'; reason = `Contains ${quote(used)}`; }
       else if (cover >= 0.3 || h.curated) { grade = 'likely'; reason = h.curated ? `Chosen for ${h.curated.name.toLowerCase()}` : used.length ? `Contains ${quote(used)}` : 'Uses a similar word'; }
-      if (grade === 'closest' && (fixed || (!h.phrase && raw1 > 2 && q.terms.length === 1))) grade = 'strong'; // one real word out of several says less
+      if (grade === 'closest' && (fixed || (!h.phrase && q.missing.length) || (!h.phrase && raw1 > 2 && q.terms.length === 1))) grade = 'strong'; // one real word out of several says less
       if (q.filler && !h.phrase && raw1 > 1) grade = grade && 'likely'; // "over and over": the words alone say little
-      if (inKjv && reason.startsWith('Contains')) reason += ' in the KJV';
-      if (grade) ranked.push({ d, s, grade, reason, translation: (inKjv && reason.endsWith('KJV')) || !bsb[at[d][0]][at[d][1]][at[d][2]] ? 'KJV' : 'BSB' });
+      if (inKjv && /^(?:Contains|Uses)/.test(reason)) reason += ' in the KJV';
+      if (grade) ranked.push({ d, s, grade, reason, translation: (inKjv && reason.endsWith('KJV')) || !bsb[b][c][v] ? 'KJV' : 'BSB' });
     }
     const order = { closest: 0, strong: 1, likely: 2 };
     ranked.sort((a, b) => b.s - a.s || a.d - b.d);
@@ -376,7 +362,7 @@ function createSearch({ bsb, kjv, lexicon = null, verseWords = null, topics = []
         const short = x.word.replace(/(iness|ness|ful|ing|ed|y|e|s)$/, '');
         const part = short.length >= 4 ? short : x.word;
         // Three letters are too few to look for anywhere: "sin" is in "since". Allow only its own forms, as in "enjoy" and "joyful".
-        const forms = part.length > 3 ? null : new RegExp(` (en|re)?${part}(s|n|d|ed|er\\w*|est|ful\\w*|less\\w*|ly|man|men|ness|ous\\w*|ner\\w*|n?ing|suits?|givers?|yers?|breakers?)? `);
+        const forms = part.length > 3 ? null : new RegExp(` (en|re)?${part}(s|n|d|ed|er\\w*|est|ful\\w*|less\\w*|ly|man|men|ness|ous\\w*|ner\\w*|n?ing|suits?|givers?|yers?|breakers?|service)? `);
         const visible = (d) => index.some((y) => (forms ? forms.test(y.flat[d]) : y.flat[d].includes(part)));
         const hide = [...new Set([x.t, ...x.like, ...x.close, ...(kin.get(x.t) || [])])]; hide.forEach(cacheSet);
         for (const [i, w] of list) {

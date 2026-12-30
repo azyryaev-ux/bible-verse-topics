@@ -60,7 +60,7 @@ r.meaning;  // verses that don't show the word in English but use a Hebrew or Gr
 
 `meaning` for "love" includes Matthew 26:48: the English says "kiss", the Greek is *phileo*, "to love". A shared word doesn't prove that a verse is about the subject, so read it in context.
 
-Searches about suicide, abuse, losing a child or infertility return `mode: 'care'` with a few comforting verses instead of word matches. Pass `{ care: false }` for an ordinary search.
+Searches about suicide, abuse, losing a child or infertility return `mode: 'care'` with a few comforting verses instead of word matches. Pass `{ care: false }` for an ordinary search. The rules are in `search/care.js`; they are patterns, so they will miss some wordings. Only the first 500 characters of a search are read.
 
 The `third` set in `test/search-queries.json` was written without seeing the code: 30 of its 40 searches had an expected verse in the top 10 when first run. Single words and quotations did best; long everyday sentences are the weak spot.
 

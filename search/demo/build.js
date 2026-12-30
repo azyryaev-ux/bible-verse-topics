@@ -17,7 +17,7 @@ fs.writeFileSync(path.join(out, 'index.html'), fill(read('search/demo/page.html'
 const wrap = (id, src) => `load('${id}', (module, require) => {\n${src}\n});\n`;
 fs.writeFileSync(path.join(out, 'search-worker.js'), `(() => {\nconst modules = { '../data/topics.json': ${topics}, '../data/meanings.json': [] };\n`
   + 'const load = (id, fn) => { const module = { exports: {} }; fn(module, (p) => modules[p]); modules[id] = module.exports; };\n'
-  + wrap('./books', read('src/books.js')) + wrap('./verses', verses) + wrap('./index', read('src/index.js')) + wrap('./engine', read('search/engine.js'))
+  + wrap('./books', read('src/books.js')) + wrap('./verses', verses) + wrap('./index', read('src/index.js')) + wrap('./care', read('search/care.js')) + wrap('./engine', read('search/engine.js'))
   + `const SITUATIONS = ${JSON.stringify(curatedSituations(require('../../app/app-data.json')))};\nconst SYNONYMS = ${read('search/synonyms.json')};\n` + read('search/demo/worker.js') + '})();\n');
 for (const f of ['app/bsb.json', 'app/kjv.json', 'search/data/lexicon.json', 'search/data/verse-words.json']) fs.copyFileSync(path.join(root, f), path.join(out, path.basename(f)));
 console.log(`Built ${out}`);
