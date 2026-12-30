@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bible verse topics explained</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e5,#1b1713);--ink:light-dark(#29231d,#f3ecde);--soft:light-dark(#5f564a,#bfb39f);--gold:light-dark(#7a5a1f,#e0b45c);--line:light-dark(#d5cbb8,#453c31);--deep:#29231d;--field:light-dark(#e6d3a3,#3a2f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Newsreader,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1140px;margin:auto}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0}h1,h2,h3{font-weight:500;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,38px);margin-bottom:14px}h3{font-size:23px;margin-bottom:8px}
+p{max-width:66ch}p+p{margin-top:12px}a{color:var(--gold)}
+code{font:.86em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.hero{background:#29231d;color:#f5f0e5}.hero .lead{font-size:19px;color:#d9cfbd;margin-top:16px}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:34px;border-radius:14px;overflow:hidden;color:#29231d}
+.try>div{padding:clamp(20px,3vw,34px)}.left{background:#f5f0e5}.right{background:#dfb55f}
+label{display:block;font-weight:600;margin-bottom:8px}
+input,select{width:100%;min-height:50px;padding:8px 14px;font:22px Newsreader,Georgia,serif;border:2px solid #29231d;border-radius:8px;background:#fff;color:#29231d}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{min-height:44px;padding:6px 14px;font:16px Newsreader,Georgia,serif;border:1px solid #29231d;border-radius:8px;background:none;color:#29231d;cursor:pointer}button:hover{background:#e6d3a3}
+:focus-visible{outline:3px solid #b07d1e;outline-offset:2px}
+#out{font-size:clamp(32px,5vw,52px);line-height:1.05;min-height:1.05em;font-weight:500}
+#fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin-top:18px}#fields dt{font-weight:600}
+form{margin-top:24px}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:18px;padding-inline:22px}.go:hover{background:var(--gold);color:var(--bg)}
+.dark button,.more,.words button{color:var(--ink);border-color:var(--soft)}.dark button:hover,.more:hover,.words button:hover{background:var(--field)}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 0;font-weight:400}.tick input{width:20px;min-height:20px;height:20px;accent-color:var(--gold);flex:none}
+#state{color:var(--soft);margin-top:6px}#care:empty{display:none}#care button{margin-top:12px}#care p+p{margin-top:8px}body:not(.kjv-on) .kjv.extra{display:none}article:focus,#original:focus,.same:focus{outline:3px solid #b07d1e;outline-offset:6px}#care{background:var(--field);padding:16px 20px;border-radius:8px;margin-top:16px}
+.answer{border-block:1px solid var(--line);padding:20px 0;margin-top:22px}.answer p{font-size:20px}
+.set{margin-top:34px}.set>h3{font-size:28px}.set .grade{font-size:19px;font-weight:600;margin:24px 0 0;color:var(--gold)}
+article{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:4px 28px}article .ref{margin:0;font-size:19px;font-weight:600}article .why{color:var(--soft);font-size:15.5px}
+article p{font-size:19px}article .kjv{color:var(--soft);font-size:17px;margin-top:8px}article .link{font-size:16.5px;margin-top:10px;padding:8px 12px;background:var(--field);border-radius:6px;max-width:none}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold);width:fit-content}summary::before{content:'+';width:18px}details[open]>summary::before{content:'–'}
+.words{list-style:none;padding:0}.words li{padding:12px 0;border-top:1px solid var(--line)}.words p{font-size:16.5px;margin-top:4px}.words .o{font-size:23px;font-family:'SBL Hebrew','Times New Roman',serif}.words .act{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:6px}.same{padding-left:18px}.same li{border:0;padding:4px 0;list-style:disc}.more{margin-top:16px}
+.parts{border-top:1px solid var(--line);margin-top:26px}.part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 40px;padding:24px 0;border-bottom:1px solid var(--line)}.part code{color:var(--soft)}
+.live{background:var(--field)}.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px}.steps li{border-top:3px solid var(--ink);padding-top:12px}.steps b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,5vw,64px)}.two ul{padding-left:20px}.two li+li{margin-top:8px}
+@media(max-width:760px){.try,article,.part,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band hero"><div class="in">
+<h1>A Bible reference library, and the content behind an app</h1>
+<p class="lead"><code>bible-verse-topics</code> turns messy Bible references into clean ones and finds verses by topic. The same repository also supports Holy Algorithm, a Bible app for iPhone: its ChatGPT app, parts of its website and its Pinterest images.</p>
+<div class="try"><div class="left"><label for="ref">Type a Bible reference</label><input id="ref" value="1st Cor. 13:4-7" autocomplete="off" spellcheck="false"><div class="ex" id="ex"></div></div>
+<div class="right" aria-live="polite"><div id="out"></div><dl id="fields"></dl></div></div>
+</div></header>
+<main>
+<section class="band"><div class="in">
+<h2>Find verses for any word or sentence</h2>
+<p>Search the whole Bible in your own words. Matches in the English come first. Below them are verses that never show your word in English, but use the same Hebrew or Greek word.</p>
+<form id="find" role="search"><label for="ask">What are you looking for?</label><div class="row"><input id="ask" type="search" value="love" maxlength="500" autocomplete="off" enterkeyhint="search"><button class="go">Search</button></div></form>
+<div class="ex dark" id="tries"></div>
+<label class="tick"><input id="old" type="checkbox"> Show the King James Version too</label>
+<p id="state" role="status">Loading the Bible text…</p>
+<div id="care" role="status"></div>
+<div id="found"></div></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>One repository, five parts</h2><div class="parts">
+<div class="part"><div><h3>The library</h3><code>src/ data/ python/</code></div><p>Packages for JavaScript and Python, with no dependencies. They parse references, look up topics and include 100 plain-English verse notes. They hold references only, not Bible text, so they work with any translation.</p></div>
+<div class="part"><div><h3>The verse search</h3><code>search/</code></div><p>The search on this page. It ranks all 31,102 verses by the words you type, by similar words and by 91 hand-picked topics and situations. It then uses Strong’s numbers to find verses that share a Hebrew or Greek word. It is not in the published packages, because its data is large.</p></div>
+<div class="part"><div><h3>The ChatGPT app</h3><code>app/</code></div><p>A small read-only server that gives ChatGPT seven tools. They explain a passage, find verses for a feeling or situation, look up a verse, check whether a quote is really in the Bible, and provide a verse of the day, a 2027 reading plan and a 2027 Christian calendar. This part does include Bible text: the Berean Standard Bible and the King James Version.</p></div>
+<div class="part"><div><h3>Website build steps</h3><code>site/</code></div><p>Scripts that add or update pages on <a href="https://holyalgorithm.app">holyalgorithm.app</a>: Bible app comparisons, “Is it in the Bible?” answers, verses for life situations and 2027 content. They also prepare pages for search engines and AI assistants. The main site build is not in this repository.</p></div>
+<div class="part"><div><h3>Pinterest images</h3><code>pins/</code></div><p>Fifty verse images with a posting schedule from 14 December 2026 to 1 February 2027. Each entry has a caption, alt text and a link back to the site.</p></div>
+</div></div></section>
+<section class="band live"><div class="in"><h2>Editing a pinned file does not make it live</h2><p>The ChatGPT server and some website scripts download files from this repository on GitHub. Each download is tied to one exact commit, and many are also checked against a checksum, a fingerprint of the file’s contents.</p>
+<ol class="steps"><li><b>Change the file</b>Edit the data or script and push it to GitHub.</li><li><b>Update the pin</b>Point the code that loads it at the new commit.</li><li><b>Update the checksum</b>Where there is one, replace it. A mismatch stops the load.</li><li><b>Deploy</b>Release the server or site that loads the file.</li></ol></div></section>
+<section class="band"><div class="in two">
+<div><h2>What to know before using it</h2><ul><li>It recognises the 66 books of the Protestant canon.</li><li>The search checks that a verse exists, so “John 3:99” is rejected.</li><li>The search matches words and meanings. It does not understand a sentence the way a person does, so it can miss.</li><li>A shared Hebrew or Greek word does not prove that a verse is about your subject. Read it in context.</li><li>Hebrew and Greek words, numbers and short meanings come from <a href="https://www.stepbible.org">STEP Bible</a> (Tyndale House, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://github.com/STEPBible/STEPBible-Data">adapted from its data files</a>. Full entries open on Blue Letter Bible, which is not connected with this project.</li></ul></div>
+<div><h2>Install and licence</h2><p>JavaScript: <code>npm install bible-verse-topics</code></p><p>Python: <code>pip install bible-verse-topics</code></p><p>The code uses the MIT licence. The topic data is CC BY 4.0: credit “Holy Algorithm Bible Topic Index” and link to <a href="https://holyalgorithm.app/data">holyalgorithm.app/data</a>.</p><p><a href="https://github.com/azyryaev-ux/bible-verse-topics">Source on GitHub</a></p></div>
+</div></section></main>
+<script>
+{
+// The library's own source, unmodified. Verse notes are left out because this page does not use them.
+const mods={'../data/topics.json':/*TOPICS*/,'../data/meanings.json':[]};
+const load=(id,fn)=>{const module={exports:{}};fn(module,p=>mods[p]);mods[id]=module.exports};
+load('./books',(module,require)=>{
+/*BOOKS*/
+});
+load('./verses',(module,require)=>{
+/*VERSES*/
+});
+load('./index',(module,require)=>{
+/*INDEX*/
+});
+const bible=mods['./index'],$=i=>document.getElementById(i);
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+const show=()=>{const v=$('ref').value,r=bible.parseReference(v);
+ $('out').textContent=r?bible.formatReference(r):v.trim()?'Not recognised':'';
+ const f=[];
+ if(r){f.push(['Book',`${r.book}, number ${r.bookNumber} of 66`],['Chapter',r.chapter]);if(r.verse!==null)f.push(['Verse',r.verse]);
+  if(r.endChapter!==null)f.push(['Ends at',`chapter ${r.endChapter}`+(r.endVerse!==null?`, verse ${r.endVerse}`:'')]);
+  f.push(['Standard ID (OSIS)',bible.toOsis(r)]);const t=bible.topicsFor(v).map(s=>bible.topic(s).topic);if(t.length)f.push(['Listed under',t.join(', ')])}
+ else if(v.trim())f.push(['Try','a book, chapter and verse, such as John 3:16']);
+ $('fields').replaceChildren(...f.flatMap(([a,b])=>[el('dt',a),el('dd',b)]))};
+$('ref').addEventListener('input',show);
+for(const x of['jn 3v16','Ps 23','Rom 8:38-9:1','III John 2']){const b=el('button',x);b.type='button';b.onclick=()=>{$('ref').value=x;$('ref').dispatchEvent(new Event('input',{bubbles:true}))};$('ex').append(b)}
+show();
+
+// ---- verse search: runs in a worker so typing stays smooth; falls back to this page if workers are blocked ----
+let send,ready=false,seq=0,size={text:6,meaning:6},last=null;const wait=new Map();
+const ask=(m)=>new Promise(ok=>{const id=++seq;wait.set(id,ok);send({...m,id})});
+const say=t=>{$('state').textContent=t};
+const got=m=>{
+ if(m.type==='failed'){say('The Bible text could not be loaded. Check your connection and reload the page.');return}
+ if(m.type==='ready'){ready=true;strongs=m.strongs;run();return}
+ const f=wait.get(m.id);wait.delete(m.id);if(f)f(m.result)};
+let strongs='loading';
+const local=()=>{const s=document.createElement('script');s.src='search-worker.js';s.onload=()=>{send=self.startVerseSearch(got)};s.onerror=()=>got({type:'failed'});document.body.append(s)};
+try{const w=new Worker('search-worker.js');let alive=false;w.onmessage=e=>{alive=true;got(e.data)};w.onerror=()=>{if(!alive){alive=true;w.terminate();local()}};send=m=>w.postMessage(m)}catch(e){local()}
+
+const btn=(t,f,c)=>{const b=el('button',t);b.type='button';if(c)b.className=c;b.onclick=f;return b};
+const put=(p,...k)=>{p.append(...k.filter(Boolean));return p};
+const box=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;return put(e,...k)};
+const lang=(w)=>{const e=el('span',w.original);e.className='o';e.lang=w.language==='Greek'?'el':'he';if(w.language==='Hebrew')e.dir='rtl';return e};
+const blb=w=>{if(!w.link)return null;const a=el('a','Full entry on Blue Letter Bible');a.href=w.link;a.target='_blank';a.rel='noopener';return a};
+const wordItem=(w,skip)=>{const li=box('li','',lang(w),` ${w.sound}, ${w.language}, Strong’s ${w.strongs}`);
+ li.append(el('p',(w.shown?`Here: “${w.shown}”. `:'')+`Basic meaning: ${w.meaning}.`));if(w.definition&&w.definition!==w.meaning)li.append(el('p',w.definition));
+ const out=box('ul','same');const act=box('div','act');
+ if(skip!==undefined&&w.verses>1)act.append(btn('Other verses with this word',async e=>{e.target.disabled=true;const r=await ask({type:'verses',key:w.key,skip});if(!r){out.replaceChildren(el('li','Those verses could not be loaded. Please try again.'));e.target.disabled=false;return}out.replaceChildren(...(w.verses-1>r.length?[el('li',`Showing ${r.length} of ${(w.verses-1).toLocaleString('en')}, best-known first.`)]:[]),...r.map(v=>el('li',`${v.reference}, “${v.shown}”: ${v.bsb||v.kjv}`)));out.tabIndex=-1;out.focus();e.target.remove()}));
+ put(act,blb(w));li.append(act,out);return li};
+const card=(v,level)=>{const side=box('div','',Object.assign(el(level==='h5'?'h5':'h4',v.reference),{className:'ref'}),v.reason?Object.assign(el('div',v.reason),{className:'why'}):null);
+ const main=box('div','',el('p',v.bsb||v.kjv+' (KJV; the BSB leaves this verse out)'));
+ if(v.bsb)main.append(Object.assign(el('p',`KJV: ${v.kjv}`),{className:v.translation==='KJV'?'kjv':'kjv extra'}));
+ if(v.word){const p=box('p','link',`Linked to “${v.for}”${v.through?` through the similar word “${v.through}”`:''} by the ${v.word.language} word `,lang(v.word),` (${v.word.sound}, ${v.word.strongs}): ${v.word.meaning}. Word for word here: “${v.shown}”. `);put(p,blb(v.word));main.append(p)}
+ if(strongs===true){const d=box('details','',el('summary','Original words'));d.addEventListener('toggle',async()=>{if(!d.open||d.children.length>1)return;const u=box('ul','words');d.append(u);const ws=await ask({type:'words',verse:v.id});u.replaceChildren(...(ws||[]).map(w=>wordItem(w,v.id)))});main.append(d)}
+ const a=box('article','',side,main);a.tabIndex=-1;return a};
+const NAMES={closest:'Closest matches',strong:'Strong matches',likely:'Likely matches'};
+const shownRefs=id=>new Set([...document.querySelectorAll(`#${id} .ref`)].map(x=>x.textContent));
+const focusNew=(id,old)=>{const a=[...document.querySelectorAll(`#${id} article`)].find(x=>!old.has(x.querySelector('.ref').textContent));if(a)a.focus()};
+const groups=(list)=>['closest','strong','likely'].flatMap(g=>{const k=list.filter(v=>v.grade===g);return k.length?[Object.assign(el('h4',NAMES[g]),{className:'grade'}),...k.map(v=>card(v,'h5'))]:[]});
+// Support messages. The comfort verses replace word matches until the visitor asks for the ordinary search.
+const HELP={bereaved:['We are so sorry for your loss. If you are struggling too, please talk to someone.','US or Canada: call or text 988. UK or Ireland: call Samaritans on 116 123.'],
+ crisis:['If you or someone close to you might be at risk of self-harm, please talk to someone now. Call your local emergency number.','US or Canada: call or text 988. UK or Ireland: call Samaritans on 116 123.'],
+ abuse:['If you are in danger, call your local emergency number. What is happening is not your fault.','US: National Domestic Violence Hotline, 1-800-799-7233. UK: National Domestic Abuse Helpline, 0808 2000 247.'],
+ loss:['We are so sorry for your loss.'],infertility:['This can be a painful road. These verses are offered for comfort.']};
+let plainSearch=false;
+const help=(k,mode)=>{const c=$('care');if(!k){c.replaceChildren();return}c.replaceChildren(...HELP[k].map(t=>el('p',t)),...(plainSearch||mode!=='care'?[]:[btn('Search for my exact words instead',async()=>{plainSearch=true;await run();const a=document.querySelector('#found article');if(a)a.focus()})]))};
+const draw=(r)=>{last=r;help(r&&r.care,r&&r.mode);const out=[];
+ if(!r){say('That search failed. Try different words, or reload the page.');$('found').replaceChildren();return}
+ if(r.mode==='noreference'){say('No such verse. Check the chapter and verse numbers.');$('found').replaceChildren();return}
+ if(r.mode==='strongs'&&!r.words.length){say(`${r.asked} is not in this search. It covers nouns, verbs, adjectives and adverbs that the Bible text uses.`);$('found').replaceChildren();return}
+ if(r.mode==='care'){say('Some verses for comfort and hope.');$('found').replaceChildren(box('section','set',...r.text.map(v=>card(v,'h4'))));return}
+ if(r.mode==='empty'){say('Type a word, a sentence, a reference such as John 3:16, or a Strong’s number such as G26.');$('found').replaceChildren();return}
+ const fix=r.corrected.map(c=>`“${c.to}” instead of “${c.from}”`).join(', ');
+ const n=r.textTotal;
+ const count=`${n.toLocaleString('en')} ${n===1?'verse':'verses'}`;
+ say(r.mode==='strongs'?`${count} with this word.`:r.mode==='reference'?(fix?`Opened ${r.corrected[0].to}. `:'')+`${count} in this passage.`:(fix?`Searched for ${fix}, which this search doesn’t know. `:'')+(r.missing.length&&n?`Left out ${r.missing.map(w=>`“${w}”`).join(', ')}, not found in these Bibles. `:'')+(n||r.meaningTotal?`${n.toLocaleString('en')} ${n===1?'verse matches':'verses match'} in English`+(r.mode==='search'&&strongs===true&&r.meaningTotal?`, and ${r.meaningTotal.toLocaleString('en')} more through Hebrew or Greek.`:'.'):'No verses found. Try a different word.')+(strongs==='loading'?' Hebrew and Greek words are still loading.':strongs===false?' Hebrew and Greek words could not be loaded, so only English matches are shown.':''));
+ if(r.meaning.length&&r.text.length)out.push(btn('Go to the Hebrew and Greek matches',()=>{const o=document.getElementById('original');o.focus({preventScroll:true});o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},'more'));
+ if(r.topic)out.push(box('div','answer',el('h3',r.topic.question),el('p',r.topic.answer)));
+ if(r.words)out.push(box('ul','words',...r.words.map(w=>wordItem(w))));
+ if(r.text.length){const s=box('section','set',el('h3',r.mode==='search'?'Matches in the English':r.mode==='strongs'?'Verses with this word':'Your passage'),...(r.mode==='search'?groups(r.text):r.text.map(v=>card(v,'h4'))));s.id='english';if(r.text.length<n)s.append(btn('Show more matches',async()=>{const from=r.text.length,old=shownRefs('english');size.text=from+12;await run();focusNew('english',old)},'more'));out.push(s)}
+ if(r.meaning.length){const s=box('section','set',el('h3','Found through the original Hebrew and Greek'),el('p','These verses do not show your word in English. They use a Hebrew or Greek word that carries its meaning.'),...groups(r.meaning));if(r.meaning.length<r.meaningTotal&&r.meaning.length>=size.meaning)s.append(btn('Show more of these',async()=>{const from=r.meaning.length,old=shownRefs('original');size.meaning=from+12;await run();focusNew('original',old)},'more'));s.id='original';s.tabIndex=-1;out.push(s)}
+ $('found').replaceChildren(...out)};
+let turn=0;const run=async()=>{if(!ready)return;const t=++turn;const r=await ask({type:'search',text:$('ask').value,care:!plainSearch,limit:size.text,meaningLimit:size.meaning});if(t===turn)draw(r)};
+const fresh=()=>{plainSearch=false;size={text:6,meaning:6};run()};
+let timer;$('ask').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(fresh,250)});
+$('find').addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);fresh()});
+const kjv=()=>document.body.classList.toggle('kjv-on',$('old').checked);$('old').addEventListener('change',kjv);kjv();
+for(const x of['anxiety','I lost my job and feel useless','love your enemies','mercy','G26'])$('tries').append(btn(x,()=>{$('ask').value=x;$('ask').dispatchEvent(new Event('input',{bubbles:true}))}));
+}
+</script>
+</body></html>
