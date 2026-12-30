@@ -47,6 +47,27 @@ bible.topics_for("Eph 4:32")
 bible.topic("forgiveness")["answer"]
 ```
 
+## Verse search (in this repo only)
+
+`search/` finds verses for any word or sentence. It is not part of the npm or Python packages, because it needs about 14 MB of Bible and Strong's data.
+
+```js
+const search = require('./search/load').load();
+const r = search.search('love');
+r.text;     // verses whose English matches, graded closest, strong or likely
+r.meaning;  // verses that don't show the word in English but use a Hebrew or Greek word with its meaning
+```
+
+`meaning` for "love" includes Matthew 26:48: the English says "kiss", the Greek is *phileo*, "to love". A shared word doesn't prove that a verse is about the subject, so read it in context.
+
+Searches about suicide, abuse, losing a child or infertility return `mode: 'care'` with a few comforting verses instead of word matches. Pass `{ care: false }` for an ordinary search.
+
+The `third` set in `test/search-queries.json` was written without seeing the code: 30 of its 40 searches had an expected verse in the top 10 when first run. Single words and quotations did best; long everyday sentences are the weak spot.
+
+- `node search/build-data.mjs <folder>` rebuilds the Strong's data from [STEPBible](https://github.com/STEPBible/STEPBible-Data) (CC BY 4.0)
+- `node search/quality.js first`, `second` and `third` score the regression sets in `test/search-queries.json`
+- `node search/demo/build.js <folder>` builds the demo page
+
 ## Topics
 
 All 29: anger, anxiety, comfort, courage, encouragement, faith, family, fear, forgiveness, friendship, grace, grief, healing, hope, humility, joy, judging others, loneliness, love, marriage, money, patience, peace, prayer, strength, temptation, thankfulness, trusting God, wisdom. Each topic has a page at `holyalgorithm.app/bible-verses-about-<slug>`.
@@ -57,7 +78,7 @@ Verses were chosen by hand for each topic, in reading order of usefulness, and e
 
 ## Licence
 
-Code: MIT. Data in `data/`: CC BY 4.0, please credit "Holy Algorithm Bible Topic Index" with a link to https://holyalgorithm.app/data.
+Code: MIT. Strong's data in `search/data/`: CC BY 4.0, adapted from [STEPBible](https://www.STEPBible.org) (see DATA-LICENSE.md). Data in `data/`: CC BY 4.0, please credit "Holy Algorithm Bible Topic Index" with a link to https://holyalgorithm.app/data.
 
 ## Cite
 
